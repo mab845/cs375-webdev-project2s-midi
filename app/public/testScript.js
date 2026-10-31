@@ -1,4 +1,5 @@
 //https://tonejs.github.io/
+//https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API
 
 let cButton = document.getElementById("CNote");
 let cSharpButton = document.getElementById("CSNote");
@@ -16,11 +17,10 @@ let bButton = document.getElementById("BNote");
 
 let c5Button = document.getElementById("C5Note");
 
-//attach a click listener to a play button
-document.querySelector("button")?.addEventListener("click", async () => {
-	await Tone.start();
-	console.log("audio is ready");
-});
+//await Tone.start(); //add this to a play button before visitors can start making songs on the site
+//otherwise you get really annoying console messages
+//and potentially other bad stuff
+//jut add that code block in the actual website and we should be good
 
 const synth = new Tone.Synth().toDestination();
 
