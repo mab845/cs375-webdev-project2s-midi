@@ -3,26 +3,86 @@
 <head>
     <meta charset="utf-8" />
     <title>MIDI Sequencer</title>
+    <link rel="stylesheet" href="style.css">
     <script src="http://unpkg.com/tone"></script>
 </head>
 <body>
 <h1>MIDI Sequencer</h1>
 
-<div style="display: flex; align-items: flex-start;">
-    <button id="CNote">||<br>||</button>
-    <button id="CSNote">||</button>
-    <button id="DNote">||<br>||</button>
-    <button id="DSNote">||</button>
-    <button id="ENote">||<br>||</button>
+<div class = "app-container">
+    <div class = "main-container">
+        <div class = "sequencer-board">
+            <div class= "piano-board">
+                <button id="CNote">C</button>
+                <button id="CSNote">C#</button>
+                <button id="DNote">D</button>
+                <button id="DSNote">D#</button>
+                <button id="ENote">E</button>
 
-    <button id="FNote">||<br>||</button>
-    <button id="FSNote">||</button>
-    <button id="GNote">||<br>||</button>
-    <button id="GSNote">||</button>
-    <button id="ANote">||<br>||</button>
-    <button id="ASNote">||</button>
-    <button id="BNote">||<br>||</button>
-    <button id="C5Note">||<br>||</button>
+                <button id="FNote">F</button>
+                <button id="FSNote">F#</button>
+                <button id="GNote">G</button>
+                <button id="GSNote">G#</button>
+                <button id="ANote">A</button>
+                <button id="ASNote">A#</button>
+                <button id="BNote">B</button>
+                <button id="C5Note">C5</button>
+            </div>
+
+            <div class = "track-board">
+
+            </div>
+        </div>
+
+        <div class="playback">
+            <button id = "volumeButton"> Volume </button>
+            <button id = "reverseButton"> Reverse 5  </button>
+            <button id = "playButton"> Play  </button>
+            <button id = "stopButton"> Stop  </button>
+            <button id = "fastForwardButton"> Forward 5 </button>
+            <button id = "loopButton"> Loop  </button>
+        </div>
+
+        <div class="bottomNav">
+            <div class = "accountOptions">
+                <button id = "Submissions"> Submissions </button>
+                <button id = "Account"> Account </button>
+                <button id = "myPlaylist"> My Playlist </button>
+            </div>
+
+            <div class = "songOptions">
+                <button id = "downloadSong"> Download </button>
+                <button id = "saveSong"> Save </button>
+                <button id = "uploadSong"> Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <div class = "sidebar-container">
+        <div class = "instruments">
+            <button id = "pianoInstrument"> Piano </button>
+            <button id = "guitarInstrument"> Guitar </button>
+            <button id = "drumsInstrument"> Drums </button>
+            <button id = "vocalInstrument"> Vocal </button>
+            <button id = "violinInstrument"> Violin </button>
+            <button id = "trumpetInstrument"> Trumpet </button>
+            <button id = "tromboneInstrument"> Trombone </button>
+            <button id = "synthInstrument"> Synth </button>
+        </div>
+
+        <div class = "properties">
+            <div class = "knobs">
+                <button id = "pitch"> Pitch </button>
+                <button id = "offset"> Offset </button>
+                </div>
+
+            <!-- https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_rangeslider -->
+            <p> Velocity </p>
+            <input type="range" min="1" max="100" value="50" id = "velocitySlider">
+            <p> Pan</p>
+            <input type="range" min="1" max="100" value="50" id = "panSlider">
+        </div>
+    </div>
 </div>
 
 <script src="testScript.js"></script>
