@@ -89,6 +89,8 @@ let noteTimeInput = document.getElementById("noteTime");
 
 let playButton = document.getElementById("playButton");
 
+let noteHolder = document.getElementById("noteHolder");
+
 makeNoteButton.addEventListener("click", ()=>{
 
     let noteTone = noteToneInput.value
@@ -97,9 +99,20 @@ makeNoteButton.addEventListener("click", ()=>{
 
     console.log(noteTone + " for " + noteLength + " at " + noteTime);
     synth.triggerAttackRelease(noteTone, noteLength);
-    Tone.Transport.schedule((time) => {
+    let noteID = Tone.Transport.schedule((time) => {
         synth.triggerAttackRelease(noteTone, noteLength, time);
     }, noteTime); 
+
+    let removeNoteButton = document.createElement("button");
+    removeNoteButton.textContent = "Remove " + noteTone + " for " + noteLength + " at " + noteTime;
+
+    removeNoteButton.addEventListener("click", ()=>{
+        console.log("removing note with id " + noteID);
+        Tone.Transport.clear(noteID);
+        removeNoteButton.remove();
+    })
+
+    noteHolder.append(removeNoteButton);
 });
 
 playButton.addEventListener("click", ()=>{
