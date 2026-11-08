@@ -1,6 +1,19 @@
 //https://tonejs.github.io/
 //https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API
 
+/* Useful Tone.js references
+https://tonejs.github.io/docs/14.7.30/Timeline
+
+https://medium.com/@ericroth/an-introduction-to-tone-js-f895e6ebd08
+https://medium.com/@davidjdownie/an-overview-of-tone-js-framework-48802f5dddd4
+https://medium.com/@lukepura/basics-of-making-music-with-tone-js-5b294a92b240
+
+https://github.com/Tonejs/Tone.js/wiki/Events/ca626aa7f0b9ab82ae76a6e492696af4b90eb5b1
+https://tonejs.github.io/
+https://github.com/Tonejs/Tone.js/wiki/Performance
+https://tonejs.github.io/docs/r11/Timeline
+*/
+
 //temp piano code
 //probably remove/replace next week
 //e.g. if seek timeline implemented, get current seek time and note pressed and make note there?
