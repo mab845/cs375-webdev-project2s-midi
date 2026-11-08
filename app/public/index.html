@@ -9,6 +9,9 @@
 <body>
 <h1>MIDI Sequencer</h1>
 
+<!-- I'm not sure if this does anything, but I saw it in some official samples, so I'm adding it here -->
+<tone-loader></tone-loader> 
+
 <div class = "app-container">
     <div class = "main-container">
         <div class = "sequencer-board">
@@ -54,6 +57,23 @@
                 <button id = "downloadSong"> Download </button>
                 <button id = "saveSong"> Save </button>
                 <button id = "uploadSong"> Upload</button>
+            </div>
+        </div>
+
+        <div class= "songOptions">
+            <p>***Temporary*** Add Note Interface</p>
+            <button id="submitNote">Add note</button>
+            <div>
+                <label for="noteTone">Note(C4-C#4-C5):</label>
+                <input id="noteTone" type="text" name="title">
+            </div>
+            <div>
+                <label for="noteLength">Length:</label>
+                <input id="noteLength" type="text" name="title">
+            </div>
+            <div>
+                <label for="noteTime">At:</label>
+                <input id="noteTime" type="text" name="title">
             </div>
         </div>
     </div>

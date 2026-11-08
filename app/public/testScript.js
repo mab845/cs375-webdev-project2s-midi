@@ -1,6 +1,10 @@
 //https://tonejs.github.io/
 //https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API
 
+//temp piano code
+//probably remove/replace next week
+//e.g. if seek timeline implemented, get current seek time and note pressed and make note there?
+
 let cButton = document.getElementById("CNote");
 let cSharpButton = document.getElementById("CSNote");
 let dButton = document.getElementById("DNote");
@@ -22,7 +26,7 @@ let c5Button = document.getElementById("C5Note");
 //and potentially other bad stuff
 //jut add that code block in the actual website and we should be good
 
-const synth = new Tone.Synth().toDestination();
+const synth = new Tone.PolySynth().toDestination();
 
 cButton.addEventListener("click", () =>{
     synth.triggerAttackRelease("C4", "8n");
@@ -75,3 +79,30 @@ bButton.addEventListener("click", () =>{
 c5Button.addEventListener("click", () =>{
     synth.triggerAttackRelease("C5", "8n");
 });
+
+//timeline code
+
+let makeNoteButton = document.getElementById("submitNote");
+let noteToneInput = document.getElementById("noteTone");
+let noteLengthInput = document.getElementById("noteLength")
+let noteTimeInput = document.getElementById("noteTime");
+
+let playButton = document.getElementById("playButton");
+
+makeNoteButton.addEventListener("click", ()=>{
+
+    let noteTone = noteToneInput.value
+    let noteLength = noteLengthInput.value
+    let noteTime = noteTimeInput.value
+
+    console.log(noteTone + " for " + noteLength + " at " + noteTime);
+    synth.triggerAttackRelease(noteTone, noteLength);
+    Tone.Transport.schedule((time) => {
+        synth.triggerAttackRelease(noteTone, noteLength, time);
+    }, noteTime); 
+});
+
+playButton.addEventListener("click", ()=>{
+    Tone.Transport.stop();
+    Tone.Transport.start();
+})
