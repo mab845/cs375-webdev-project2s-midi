@@ -39,7 +39,7 @@ let c5Button = document.getElementById("C5Note");
 //and potentially other bad stuff
 //jut add that code block in the actual website and we should be good
 
-const synth = new Tone.PolySynth().toDestination();
+const synth = new Tone.PolySynth(Tone.Synth).toDestination();
 
 cButton.addEventListener("click", () =>{
     synth.triggerAttackRelease("C4", "8n");
@@ -132,3 +132,42 @@ playButton.addEventListener("click", ()=>{
     Tone.Transport.stop();
     Tone.Transport.start();
 })
+
+let saveButton = document.getElementById("saveSong");
+
+saveButton.addEventListener("click", ()=>{
+    console.log(Tone.Timeline);
+    /*let url = "/savesong";
+
+    fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({song: Tone.Transport}),
+    }).then(response => {
+        console.log("Response:", response);
+        if(response.status != 200){
+            messageOutput.textContent = response.statusText;
+        }
+        else{
+            messageOutput.textContent = "Successfully added book";
+        }
+        return response.text();
+    }).then(body => {
+        console.log("Response body:", body);
+    }).catch(error => {
+        messageOutput.textContent = "Something went wrong";
+        console.log(error);
+    });*/
+
+
+});
+
+function saveSong(){
+    //todo
+}
+
+ function makeNote(){
+    //todo
+ }
