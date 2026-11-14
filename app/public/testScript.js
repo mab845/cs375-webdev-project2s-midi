@@ -18,6 +18,22 @@ https://tonejs.github.io/docs/r11/Timeline
 //probably remove/replace next week
 //e.g. if seek timeline implemented, get current seek time and note pressed and make note there?
 
+instruments = [
+    {name: "Synth", instrumentID: "synthInstrument", color: "#858585"},
+    {name: "DuoSynth", instrumentID: "duoInstrument", color: "#FF6363"},
+    {name: "FMSynth", instrumentID: "fmInstrument", color: "#FF7D40"},
+    {name: "MetalSynth", instrumentID: "metalInstrument", color: "#FFE940"},
+    {name: "AMSynth", instrumentID: "amSynth", color: "#A4FF70"},
+    {name: "PluckSynth", instrumentID: "pluckInstrument", color: "#7094FF"},
+    {name: "PolySynth", instrumentID: "polyInstrument", color: "#A770FF"},
+    {name: "MembraneSynth", instrumentID: "membraneInstrument", color: "#FF70F1"}
+]
+
+//default instrument
+let currentInstrumentName = "Synth";
+let currentInstrument = new Tone.Synth().toDestination();
+changeInstrument(instruments[0]);
+
 let cButton = document.getElementById("CNote");
 let cSharpButton = document.getElementById("CSNote");
 let dButton = document.getElementById("DNote");
@@ -39,58 +55,56 @@ let c5Button = document.getElementById("C5Note");
 //and potentially other bad stuff
 //jut add that code block in the actual website and we should be good
 
-const synth = new Tone.PolySynth(Tone.Synth).toDestination();
-
 cButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("C4", "8n");
+    currentInstrument.triggerAttackRelease("C4", "8n");
 });
 
 cSharpButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("C#4", "8n");
+    currentInstrument.triggerAttackRelease("C#4", "8n");
 });
 
 dButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("D4", "8n");
+    currentInstrument.triggerAttackRelease("D4", "8n");
 });
 
 dSharpButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("D#4", "8n");
+    currentInstrument.triggerAttackRelease("D#4", "8n");
 });
 
 eButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("E4", "8n");
+    currentInstrument.triggerAttackRelease("E4", "8n");
 });
 
 fButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("F4", "8n");
+    currentInstrument.triggerAttackRelease("F4", "8n");
 });
 
 fSharpButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("F#4", "8n");
+    currentInstrument.triggerAttackRelease("F#4", "8n");
 });
 
 gButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("G4", "8n");
+    currentInstrument.triggerAttackRelease("G4", "8n");
 });
 
 gSharpButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("G#4", "8n");
+    currentInstrument.triggerAttackRelease("G#4", "8n");
 });
 
 aButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("A4", "8n");
+    currentInstrument.triggerAttackRelease("A4", "8n");
 });
 
 aSharpButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("A#4", "8n");
+    currentInstrument.triggerAttackRelease("A#4", "8n");
 });
 
 bButton.addEventListener("click", () =>{
-    synth.triggerAttackRelease("B4", "8n");
+    currentInstrument.triggerAttackRelease("B4", "8n");
 });
 
 c5Button.addEventListener("click", () =>{
-    synth.triggerAttackRelease("C5", "8n");
+    currentInstrument.triggerAttackRelease("C5", "8n");
 });
 
 //timeline code
@@ -111,9 +125,9 @@ makeNoteButton.addEventListener("click", ()=>{
     let noteTime = noteTimeInput.value
 
     console.log(noteTone + " for " + noteLength + " at " + noteTime);
-    synth.triggerAttackRelease(noteTone, noteLength);
+    currentInstrument.triggerAttackRelease(noteTone, noteLength);
     let noteID = Tone.Transport.schedule((time) => {
-        synth.triggerAttackRelease(noteTone, noteLength, time);
+        currentInstrument.triggerAttackRelease(noteTone, noteLength, time);
     }, noteTime); 
 
     let removeNoteButton = document.createElement("button");
@@ -163,6 +177,32 @@ saveButton.addEventListener("click", ()=>{
 
 
 });
+
+function changeInstrument(instrument) {
+    for (let instrument of instruments) { //for every instrument button, make all text black and background white
+        document.getElementById(instrument.instrumentID).style.color = "black";
+        document.getElementById(instrument.instrumentID).style.backgroundColor = "white";
+    }
+
+    //update selected buttons style to represent that its selected
+    selectedInstrument = document.getElementById(instrument.instrumentID);
+    selectedInstrument.style.backgroundColor = instrument.color;
+    selectedInstrument.style.color = "black";
+    currentInstrumentName = instrument.name;
+    currentInstrument = new Tone[currentInstrumentName]().toDestination();
+
+    if (instrument.instrumentID === "synthInstrument") {
+        selectedInstrument.style.color = "white";
+    }
+
+    //change instrument tones to currently selected instrument
+    currentInstrument.dispose(); //need to get rid of old instrument tones before making a new one
+    currentInstrument = new Tone[currentInstrumentName]().toDestination();
+}
+
+for (let instrumentButton of instruments) {
+    document.getElementById(instrumentButton.instrumentID).addEventListener("click", () => changeInstrument(instrumentButton));
+}
 
 function saveSong(){
     //todo
