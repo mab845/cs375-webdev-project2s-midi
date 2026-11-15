@@ -32,8 +32,21 @@
                 <button id="C5Note">C5</button>
             </div>
 
-            <div class = "track-board">
-                
+            <div class = "track-board" id = "trackBoard">
+                <!-- <div class = "timer" id = "timer"> </div> -->
+                <div class = "noteRow" id = "C4"></div>
+                <div class = "noteRow" id = "C#4"></div>
+                <div class = "noteRow" id = "D4"></div>
+                <div class = "noteRow" id = "D#4"></div>
+                <div class = "noteRow" id = "E4"></div>
+                <div class = "noteRow" id = "F4"></div>
+                <div class = "noteRow" id = "F#4"></div>
+                <div class = "noteRow" id = "G4"></div>
+                <div class = "noteRow" id = "G#4"></div>
+                <div class = "noteRow" id = "A4"></div>
+                <div class = "noteRow" id = "A#4"></div>
+                <div class = "noteRow" id = "B4"></div>
+                <div class = "noteRow" id = "C5"></div>
             </div>
         </div>
 
@@ -60,7 +73,7 @@
             </div>
         </div>
 
-        <div class= "songOptions">
+        <!-- <div class= "songOptions">
             <p>***Temporary*** Add Note Interface</p>
             <button id="submitNote">Add note</button>
             <div>
@@ -76,7 +89,7 @@
                 <input id="noteTime" type="text" name="title">
             </div>
             <div id="noteHolder"></div>
-        </div>
+        </div> -->
     </div>
 
     <div class = "sidebar-container">
@@ -102,6 +115,14 @@
             <input type="range" min="1" max="100" value="50" id = "frequencySlider">
             <p> Noise </p>
             <input type="range" min="1" max="100" value="50" id = "noiseSlider">
+        </div>
+
+        <div class = "noteTime">
+            <p> Start Time: </p>
+            <input type="number" id = "noteStart">
+            <p> End Time: </p>
+            <input type="number" id = "noteEnd">
+            <p id = "invalidTimes"></p>
         </div>
     </div>
 </div>

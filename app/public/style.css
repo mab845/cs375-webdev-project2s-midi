@@ -57,19 +57,24 @@ body {
 
 .track-board {
     flex: 1;
-    background: linear-gradient(to right, #233547 1px, rgb(107, 107, 206) 1px); /* vertical pattern, https://css-tricks.com/stripes-css/ */
-    background-size: 24px;
+    display: flex;
+    flex-direction: column;
 }
 
-.playback {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background-color: white;
-    padding: 10px;
-    border-radius: 5px;
+.noteRow {
+    flex: 1;
+    position: relative;
+    border-bottom: 1px solid rgb(0, 0, 0);
+    background-color: rgb(74, 74, 187);
+}
+
+.note {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    box-sizing: border-box;
     border: 1px solid black;
-    justify-content: center;
+    cursor: pointer;
 }
 
 .playback button:hover {

@@ -12,6 +12,7 @@ https://github.com/Tonejs/Tone.js/wiki/Events/ca626aa7f0b9ab82ae76a6e492696af4b9
 https://tonejs.github.io/
 https://github.com/Tonejs/Tone.js/wiki/Performance
 https://tonejs.github.io/docs/r11/Timeline
+https://www.youtube.com/watch?v=ZLCbw-tilbQ
 */
 
 //temp piano code
@@ -31,8 +32,13 @@ instruments = [
 
 //default instrument
 let currentInstrumentName = "Synth";
-let currentInstrument = new Tone.Synth().toDestination();
+let currentInstrument;
+let currentColor = instruments[0].color;
+let track = {};
 changeInstrument(instruments[0]);
+
+//time var
+let totalTime = 20; //seconds
 
 let cButton = document.getElementById("CNote");
 let cSharpButton = document.getElementById("CSNote");
@@ -56,58 +62,86 @@ let c5Button = document.getElementById("C5Note");
 //jut add that code block in the actual website and we should be good
 
 cButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("C4", "8n");
+    keyClicked("C4");
 });
 
 cSharpButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("C#4", "8n");
+    keyClicked("C#4");
 });
 
 dButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("D4", "8n");
+    keyClicked("D4");
 });
 
 dSharpButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("D#4", "8n");
+    keyClicked("D#4");
 });
 
 eButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("E4", "8n");
+    keyClicked("E4");
 });
 
 fButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("F4", "8n");
+    keyClicked("F4");
 });
 
 fSharpButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("F#4", "8n");
+    keyClicked("F#4");
 });
 
 gButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("G4", "8n");
+    keyClicked("G4");
 });
 
 gSharpButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("G#4", "8n");
+    keyClicked("G#4");
 });
 
 aButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("A4", "8n");
+    keyClicked("A4");
 });
 
 aSharpButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("A#4", "8n");
+    keyClicked("A#4");
 });
 
 bButton.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("B4", "8n");
+    keyClicked("B4");
 });
 
 c5Button.addEventListener("click", () =>{
+    Tone.start();
     currentInstrument.triggerAttackRelease("C5", "8n");
+    keyClicked("C5");
 });
 
 //timeline code
+let trackBoard = document.getElementById("trackBoard");
+let timer = document.getElementById("timer");
 
 let makeNoteButton = document.getElementById("submitNote");
 let noteToneInput = document.getElementById("noteTone");
@@ -115,37 +149,9 @@ let noteLengthInput = document.getElementById("noteLength")
 let noteTimeInput = document.getElementById("noteTime");
 
 let playButton = document.getElementById("playButton");
+let stopButton = document.getElementById("stopButton");
 
 let noteHolder = document.getElementById("noteHolder");
-
-makeNoteButton.addEventListener("click", ()=>{
-
-    let noteTone = noteToneInput.value
-    let noteLength = noteLengthInput.value
-    let noteTime = noteTimeInput.value
-
-    console.log(noteTone + " for " + noteLength + " at " + noteTime);
-    currentInstrument.triggerAttackRelease(noteTone, noteLength);
-    let noteID = Tone.Transport.schedule((time) => {
-        currentInstrument.triggerAttackRelease(noteTone, noteLength, time);
-    }, noteTime); 
-
-    let removeNoteButton = document.createElement("button");
-    removeNoteButton.textContent = "Remove " + noteTone + " for " + noteLength + " at " + noteTime;
-
-    removeNoteButton.addEventListener("click", ()=>{
-        console.log("removing note with id " + noteID);
-        Tone.Transport.clear(noteID);
-        removeNoteButton.remove();
-    })
-
-    noteHolder.append(removeNoteButton);
-});
-
-playButton.addEventListener("click", ()=>{
-    Tone.Transport.stop();
-    Tone.Transport.start();
-})
 
 let saveButton = document.getElementById("saveSong");
 
@@ -188,26 +194,76 @@ function changeInstrument(instrument) {
     selectedInstrument = document.getElementById(instrument.instrumentID);
     selectedInstrument.style.backgroundColor = instrument.color;
     selectedInstrument.style.color = "black";
-    currentInstrumentName = instrument.name;
-    currentInstrument = new Tone[currentInstrumentName]().toDestination();
 
     if (instrument.instrumentID === "synthInstrument") {
         selectedInstrument.style.color = "white";
     }
 
-    //change instrument tones to currently selected instrument
-    currentInstrument.dispose(); //need to get rid of old instrument tones before making a new one
-    currentInstrument = new Tone[currentInstrumentName]().toDestination();
-}
+    currentInstrumentName = instrument.name;
+    currentColor = instrument.color;
+    if (track[currentInstrumentName] === undefined) { //if instrument has not been initialized, add it to the instrument object
+            if (currentInstrumentName === "PolySynth" || currentInstrumentName === "PluckSynth") {
+                track[currentInstrumentName] = new Tone[currentInstrumentName]().toDestination();
+            } else {
+                track[currentInstrumentName] = new Tone.PolySynth(Tone[currentInstrumentName]).toDestination();
+            }
+        }
+        currentInstrument = track[currentInstrumentName];
+    }
 
-for (let instrumentButton of instruments) {
-    document.getElementById(instrumentButton.instrumentID).addEventListener("click", () => changeInstrument(instrumentButton));
-}
 
 function saveSong(){
     //todo
 }
 
- function makeNote(){
-    //todo
+ function makeNote(noteTone, startTime, endTime){
+    let noteTime = endTime - startTime;
+    let noteDiv = document.createElement("div");
+    noteDiv.className = "note";
+    noteDiv.style.left = startTime / totalTime * 100 + "%";
+    noteDiv.style.width = noteTime / totalTime * 100 + "%";
+    noteDiv.style.backgroundColor = currentColor;
+
+    let noteInstrument = currentInstrument;
+
+    let currentNote = Tone.Transport.schedule((time) => {
+        noteInstrument.triggerAttackRelease(noteTone, noteTime, time);
+    }, startTime);
+
+    //remove note from track board
+    noteDiv.addEventListener("click", () => {
+        Tone.Transport.clear(currentNote);
+        noteDiv.remove();
+    });
+
+    //add note to track board
+    document.getElementById(noteTone).append(noteDiv);
  }
+
+ function keyClicked(noteTone) {
+    let noteStartTime = parseFloat(document.getElementById("noteStart").value);
+    let noteEndTime = parseFloat(document.getElementById("noteEnd").value);
+    invalidMessage = document.getElementById("invalidTimes");
+
+    if (noteStartTime >= 0 && noteEndTime > noteStartTime && noteEndTime <= totalTime) {
+        invalidMessage.textContent = "";
+        makeNote(noteTone, noteStartTime, noteEndTime);
+    } else {
+        invalidMessage.textContent = "Invalid start and end times!";
+        invalidMessage.style.color = "red";
+    }
+ }
+
+ 
+for (let instrumentButton of instruments) {
+    document.getElementById(instrumentButton.instrumentID).addEventListener("click", () => changeInstrument(instrumentButton));
+}
+
+playButton.addEventListener("click", async () => {
+    await Tone.start();
+    Tone.Transport.start();
+});
+
+stopButton.addEventListener("click", async () => {
+    Tone.Transport.stop();
+});
