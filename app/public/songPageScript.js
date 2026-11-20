@@ -19,6 +19,10 @@ https://www.youtube.com/watch?v=ZLCbw-tilbQ
 //probably remove/replace next week
 //e.g. if seek timeline implemented, get current seek time and note pressed and make note there?
 
+// window.addEventListener("load", () => {
+//     console.log("laoded");
+// });
+
 instruments = [
     {name: "Synth", instrumentID: "synthInstrument", color: "#858585"},
     {name: "DuoSynth", instrumentID: "duoInstrument", color: "#FF6363"},
@@ -283,13 +287,45 @@ function sendNotesToServer(){
     console.log("load");
 }
 
+function loadPageNotesFromServer(){
+    console.log("load: " + window.location.pathname.split('/').filter(Boolean).pop());
+    let songID = window.location.pathname.split('/').filter(Boolean).pop();
+
+    if(songID.length != 32){
+        //user requested song.html directly, rather than through song/[songID]
+        //request creation of new song, redirect to it
+        fetch("/song", {
+            method: "POST",
+            headers: {
+            "Content-Type": "application/json"
+            },
+            body: JSON.stringify({}),
+        }).then(response => {
+            console.log("Response:", response);
+            return response.json();
+        }).then(body => {
+            console.log("Response body:", body);
+            //console.log("path: ", window.location.pathname)
+            return window.location.replace(body.redirURL);
+        }).catch(error => {
+            console.log(error);
+            return;
+        });
+    }
+    else{
+        //load 
+    }
+}
+
+
 window.onload = sendNotesToServer();
 
+/*
 document.addEventListener("readystatechange", (event) => {
   console.log("readystate");
 });
 
-window.addEventListener("load", (event) => {
+window.addEventListener("load", () => {
   console.log("loaded");
 });
 
@@ -316,7 +352,7 @@ if (document.readyState === 'complete') {
 } else {
   window.addEventListener('load', init);
 }
-
+*/
 
 /*
 fetch(url, {
