@@ -2,25 +2,109 @@
 let express = require("express");
 let { Pool } = require("pg");
 let env = require("../env.json");
+let uuid = require("uuid");
 let app = express();
 //change this from localhost to something else later
 let port = 3000;
 let hostname = "localhost";
 
-//app.use(express.json());
-app.use(express.static("public"));
 
 let pool = new Pool(env);
 pool.connect().then(() => {
   console.log("Connected to database");
 });
 
-//use post to save current song to server-side?
-//try using a json containing the transport?
-app.post("/savesong", (req, res) =>{
-  let body = req.body;
-  console.log(body);
-  return res.status(200).json({});
+app.use(express.json());
+app.use(express.static("public"));
+
+//create new song in SQL table
+app.post("/song", (req, res) =>{
+  //uuid can be whatever version, v7 just seems most recent
+  let id = uuid.v7().toString().replaceAll("-", "");
+  let user_id = null; //add code for detecting user later
+
+  //probably need some code here to find out if an ID exists already
+  //and if it does, make a new song ID until we get one that doesn't exist
+  //but that's a problem for the future when the basic saving functionality works!
+
+  pool.query(
+    `INSERT INTO songs(song_id, notes, user_id, p_status, s_name) 
+    VALUES($1, $2, $3, $4, $5)
+    RETURNING *`,
+    [id, {notes: []}, user_id, 0, null],
+  )
+  .then((result) => {
+    // row was successfully inserted into table
+    //console.log("Inserted:" + result.rows);
+    return res.json({redirURL: "/song/" + id});
+  })
+  .catch((error) => {
+    // something went wrong when inserting the row
+    console.log(error);
+    return res.status(500).json({error: error});
+  });
+
+  //return res.redirect("/song/" + id);
+});
+
+//load song information from songID
+app.get("/song/:songid", (req, res) =>{
+  return res.sendFile("song.html", {root: './public'});
+});
+
+app.get("load/:songid", (req, res) =>{
+  let songId = req.params.songid;
+
+  pool.query(
+    `SELECT * FROM songs
+    WHERE song_id = $1;`,
+    [songId]
+  )
+  .then((result) => {
+    // row was successfully inserted into table
+    //console.log("Successfully got result from query:\n" + result.rows);
+    let notes = result.rows[0].notes.notes; //notes (column name) -> notes (stored JSON structure from client)
+    return res.json({notes: notes});
+  })
+  .catch((error) => {
+    // something went wrong when inserting the row
+    console.log(error);
+    return res.status(500).json({error: error});
+  });
+});
+
+//send default song html + load song somehow
+  //load /song html, send json of notes in requested song id?
+  //clientside - use window.location.pathname?
+  //sequence of events
+  //1 - client requests new song/goes to songid page
+  //2 - client loads that page
+  //3 - loaded page has song making UI, calls LoadSong(); 
+  //3.1-LoadSong() only called when visiting URL directly, when click create song on landing page, don't need to load?
+  //3.2-Popup occurs, stops user from editing song while loading notes
+  //    --does this even matter?
+  //4 - server receives song ID, searches song database for that ID
+  //5 - server gives notes to client
+  //6 - client loads the notes onto the current timeline
+  //7 - done! (?)
+
+
+app.get("/song/songid/notrealURL", (req, res)=>{
+  res.send("song.html");
+});
+
+app.get("/test", (req, res) =>{
+  console.log("testRoute");
+  res.redirect("/song.html");
+});
+
+app.get("/song.html", (req, res) =>{
+  console.log("at page");
+  res.send();
+});
+
+app.get("/testroute", (req, res)=>{
+  res.send("testroute");
 });
 
 
@@ -28,3 +112,48 @@ app.post("/savesong", (req, res) =>{
 app.listen(port, hostname, () => {
   console.log(`Listening at: http://${hostname}:${port}`);
 });
+
+/* SONGS TABLE ARCHITECTURE
+
+CREATE TABLE songs (
+song_id CHAR(32) NOT NULL, - generated UUID, cannot be null
+notes JSONB NOT NULL, - notes in song, cannot be null (but can be empty, where empty = {notes: []})
+user_id INT, - user ID number, corresponds to userID in users table (not final, might change later)
+p_status INT NOT NULL DEFAULT 0, - publish status, 0 = private (default), 1 = unlisted, 2 = public
+s_name TEXT - song name, only set when publishing a song, maybe change to varchar for character limit?
+);
+
+*/
+
+/* USER TABLE ARCHITECTURE
+
+!!! not actually in DB yet!!!
+
+CREATE TABLE users (
+    userID SERIAL PRIMARY KEY, - userid, unique, allows for multiple people w/ same username/ability to change username
+    username VARCHAR(32), //username, self-explanatory
+    password VARCHAR(32), //pw, see authentication reading to see if this is right
+    linked_songs CHAR(32)[] // idk how to store these yet - array of song IDs
+);
+*/
+
+/*
+pool
+  .query(
+    `INSERT INTO songs(song_id, notes, user_id, p_status, s_name) 
+    VALUES($1, $2, $3, $4, $5)
+    RETURNING *`,
+    [songID, notes, userID, 0, null],
+  )
+  .then((result) => {
+    // row was successfully inserted into table
+    console.log("Inserted:\n" + result.rows);
+    res.json({});
+  })
+  .catch((error) => {
+    // something went wrong when inserting the row
+    console.log(error);
+    res.status = 500;
+    res.json({});
+  });
+*/

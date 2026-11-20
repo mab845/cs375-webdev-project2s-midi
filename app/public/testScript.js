@@ -155,6 +155,8 @@ let noteHolder = document.getElementById("noteHolder");
 
 let saveButton = document.getElementById("saveSong");
 
+let noteMap = new Map(); //where notes are stored to be sent to the server
+
 saveButton.addEventListener("click", ()=>{
     console.log(Tone.Timeline);
     /*let url = "/savesong";
@@ -216,6 +218,10 @@ function saveSong(){
     //todo
 }
 
+function getInstrumentByName(instrumentName){
+    //todo: for song loading (bypass current song, directly set noteinstrument)
+}
+
  function makeNote(noteTone, startTime, endTime){
     let noteTime = endTime - startTime;
     let noteDiv = document.createElement("div");
@@ -230,9 +236,13 @@ function saveSong(){
         noteInstrument.triggerAttackRelease(noteTone, noteTime, time);
     }, startTime);
 
+    let currentNoteData = {tone: noteTone, length: noteTime, time: startTime, instrument: currentInstrumentName};
+    noteMap.set(currentNote, currentNoteData);
+
     //remove note from track board
     noteDiv.addEventListener("click", () => {
         Tone.Transport.clear(currentNote);
+        noteMap.delete(currentNote);
         noteDiv.remove();
     });
 
@@ -266,4 +276,46 @@ playButton.addEventListener("click", async () => {
 
 stopButton.addEventListener("click", async () => {
     Tone.Transport.stop();
+});
+
+function sendNotesToServer(){
+    //todo: send PUT request to server, update note column for current song ID
+}
+
+/*
+fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({name: name, age: age, species: species}),
+  }).then(response => {
+    console.log("Response:", response);
+    return response.text();
+  }).then(body => {
+    console.log("Response body:", body);
+  }).catch(error => {
+    console.log(error);
+  });
+*/
+
+let testButton = document.getElementById("testPost");
+
+testButton.addEventListener("click", async () =>{
+    fetch("/song", {
+        method: "POST",
+        headers: {
+        "Content-Type": "application/json"
+        },
+        body: JSON.stringify({test: "test"}),
+    }).then(response => {
+        console.log("Response:", response);
+        return response.json();
+    }).then(body => {
+        console.log("Response body:", body);
+        //console.log("path: ", window.location.pathname)
+        window.location.replace(body.redirURL);
+    }).catch(error => {
+        console.log(error);
+    });
 });
