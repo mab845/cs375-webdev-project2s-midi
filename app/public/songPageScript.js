@@ -19,10 +19,6 @@ https://www.youtube.com/watch?v=ZLCbw-tilbQ
 //probably remove/replace next week
 //e.g. if seek timeline implemented, get current seek time and note pressed and make note there?
 
-// window.addEventListener("load", () => {
-//     console.log("laoded");
-// });
-
 instruments = [
     {name: "Synth", instrumentID: "synthInstrument", color: "#858585"},
     {name: "DuoSynth", instrumentID: "duoInstrument", color: "#FF6363"},
@@ -161,35 +157,6 @@ let saveButton = document.getElementById("saveSong");
 
 let noteMap = new Map(); //where notes are stored to be sent to the server
 
-saveButton.addEventListener("click", ()=>{
-    console.log(Tone.Timeline);
-    /*let url = "/savesong";
-
-    fetch(url, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({song: Tone.Transport}),
-    }).then(response => {
-        console.log("Response:", response);
-        if(response.status != 200){
-            messageOutput.textContent = response.statusText;
-        }
-        else{
-            messageOutput.textContent = "Successfully added book";
-        }
-        return response.text();
-    }).then(body => {
-        console.log("Response body:", body);
-    }).catch(error => {
-        messageOutput.textContent = "Something went wrong";
-        console.log(error);
-    });*/
-
-
-});
-
 function changeInstrument(instrument) {
     for (let instrument of instruments) { //for every instrument button, make all text black and background white
         document.getElementById(instrument.instrumentID).style.color = "black";
@@ -217,16 +184,7 @@ function changeInstrument(instrument) {
         currentInstrument = track[currentInstrumentName];
     }
 
-
-function saveSong(){
-    //todo
-}
-
-function getInstrumentByName(instrumentName){
-    //todo: for song loading (bypass current song, directly set noteinstrument)
-}
-
- function makeNote(noteTone, startTime, endTime){
+ function makeNote(noteTone, startTime, endTime, notifyServer = true){
     let noteTime = endTime - startTime;
     let noteDiv = document.createElement("div");
     noteDiv.className = "note";
@@ -252,6 +210,10 @@ function getInstrumentByName(instrumentName){
 
     //add note to track board
     document.getElementById(noteTone).append(noteDiv);
+
+    if(notifyServer){
+        sendNotesToServer();
+    }
  }
 
  function keyClicked(noteTone) {
@@ -282,18 +244,19 @@ stopButton.addEventListener("click", async () => {
     Tone.Transport.stop();
 });
 
-function sendNotesToServer(){
-    //todo: send PUT request to server, update note column for current song ID
-    console.log("load");
-}
+//server code
+
+let songID = window.location.pathname.split('/').filter(Boolean).pop();
 
 function loadPageNotesFromServer(){
-    console.log("load: " + window.location.pathname.split('/').filter(Boolean).pop());
-    let songID = window.location.pathname.split('/').filter(Boolean).pop();
+    //console.log("load: " + window.location.pathname.split('/').filter(Boolean).pop());
+    console.log("songID: " + songID);
 
     if(songID.length != 32){
         //user requested song.html directly, rather than through song/[songID]
         //request creation of new song, redirect to it
+        console.log("not song id!");
+
         fetch("/song", {
             method: "POST",
             headers: {
@@ -313,12 +276,80 @@ function loadPageNotesFromServer(){
         });
     }
     else{
-        //load 
+        let url = "/load/" + songID;
+
+        fetch(url)
+        .then(response => {
+            console.log("Response:", response);
+            return response.json();
+        }).then(body => {
+            console.log("Notes:", body.notes);
+            addNotesToTransportFromJSONArray(body.notes);
+        }).catch(error => {
+            console.log(error);
+            return;
+        });
     }
 }
 
+//
+function addNotesToTransportFromJSONArray(notesArray){
+    for(let i = 0; i < notesArray.length; i++){
+        let loadedNote = notesArray[i];
+        let loadedInstrument = getInstrumentByName(loadedNote.instrument);
+        console.log(loadedNote);
 
-window.onload = sendNotesToServer();
+        if(loadedInstrument === null){
+            continue;
+        }
+
+        changeInstrument(loadedInstrument);
+        makeNote(loadedNote.tone, loadedNote.time, loadedNote.length, false);
+    }
+
+    changeInstrument(instruments[0]);
+    console.log(noteMap);
+}
+
+function getInstrumentByName(instrumentName){
+    for (let instrument of instruments) { //for every instrument button, make all text black and background white
+        if(instrument.name === instrumentName){
+            return instrument;
+        }
+    }
+
+    return null;
+}
+
+function sendNotesToServer(){
+    //todo: send PUT request to server, update note column for current song ID
+    //let currentNoteArray = Array.from(noteMap);
+    let currentNoteArray = Array.from(noteMap.values());
+    console.log(currentNoteArray);
+
+    let url = "/song/" + songID;
+
+    fetch(url, {
+            method: "PUT",
+            headers: {
+            "Content-Type": "application/json"
+            },
+            body: JSON.stringify(currentNoteArray),
+        }).then(response => {
+            console.log("Response:", response);
+            return response.json();
+        }).then(body => {
+            console.log("Response body:", body);
+        }).catch(error => {
+            console.log(error);
+            return;
+        });
+}
+
+saveButton.addEventListener("click", sendNotesToServer)
+
+
+window.onload = loadPageNotesFromServer();
 
 /*
 document.addEventListener("readystatechange", (event) => {

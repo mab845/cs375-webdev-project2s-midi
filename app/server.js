@@ -4,7 +4,7 @@ let { Pool } = require("pg");
 let env = require("../env.json");
 let uuid = require("uuid");
 let app = express();
-//change this from localhost to something else later
+//change this from localhost to something else later(?)
 let port = 3000;
 let hostname = "localhost";
 
@@ -23,6 +23,7 @@ app.post("/song", (req, res) =>{
   let id = uuid.v7().toString().replaceAll("-", "");
   let user_id = null; //add code for detecting user later
 
+  //TODO
   //probably need some code here to find out if an ID exists already
   //and if it does, make a new song ID until we get one that doesn't exist
   //but that's a problem for the future when the basic saving functionality works!
@@ -47,23 +48,47 @@ app.post("/song", (req, res) =>{
   //return res.redirect("/song/" + id);
 });
 
-//load song information from songID
+//update notes for songid entry in DB
+app.put("/song/:songid", (req, res)=>{
+  let songId = req.params.songid;
+  let clientNotes = JSON.stringify(req.body);
+  
+  pool.query(
+    `UPDATE songs
+    SET notes = $1
+    WHERE song_id = $2;`,
+    [clientNotes, songId]
+  )
+  .then((result) => {
+    // row was successfully inserted into table
+    //console.log("Successfully got result from query:\n" + result.rows);
+    return res.json({});
+  })
+  .catch((error) => {
+    // something went wrong when inserting the row
+    console.log(error);
+    return res.status(500).json({error: error});
+  });
+});
+
+//route to song.html from custom route
 app.get("/song/:songid", (req, res) =>{
   return res.sendFile("song.html", {root: './public'});
 });
 
-app.get("load/:songid", (req, res) =>{
+//load notes for song at songid
+app.get("/load/:songid", (req, res) =>{
   let songId = req.params.songid;
 
   pool.query(
-    `SELECT * FROM songs
+    `SELECT notes FROM songs
     WHERE song_id = $1;`,
     [songId]
   )
   .then((result) => {
     // row was successfully inserted into table
     //console.log("Successfully got result from query:\n" + result.rows);
-    let notes = result.rows[0].notes.notes; //notes (column name) -> notes (stored JSON structure from client)
+    let notes = result.rows[0].notes;
     return res.json({notes: notes});
   })
   .catch((error) => {
@@ -73,41 +98,12 @@ app.get("load/:songid", (req, res) =>{
   });
 });
 
-//send default song html + load song somehow
-  //load /song html, send json of notes in requested song id?
-  //clientside - use window.location.pathname?
-  //sequence of events
-  //1 - client requests new song/goes to songid page
-  //2 - client loads that page
-  //3 - loaded page has song making UI, calls LoadSong(); 
-  //3.1-LoadSong() only called when visiting URL directly, when click create song on landing page, don't need to load?
-  //3.2-Popup occurs, stops user from editing song while loading notes
-  //    --does this even matter?
-  //4 - server receives song ID, searches song database for that ID
-  //5 - server gives notes to client
-  //6 - client loads the notes onto the current timeline
-  //7 - done! (?)
-
-
-app.get("/song/songid/notrealURL", (req, res)=>{
-  res.send("song.html");
-});
-
-app.get("/test", (req, res) =>{
-  console.log("testRoute");
-  res.redirect("/song.html");
-});
-
+//path for default song.html, redirect to song/[songid]?
+//users aren't supposed to take this path
 app.get("/song.html", (req, res) =>{
-  console.log("at page");
+  //console.log("at page");
   res.send();
 });
-
-app.get("/testroute", (req, res)=>{
-  res.send("testroute");
-});
-
-
 
 app.listen(port, hostname, () => {
   console.log(`Listening at: http://${hostname}:${port}`);
@@ -136,6 +132,21 @@ CREATE TABLE users (
     linked_songs CHAR(32)[] // idk how to store these yet - array of song IDs
 );
 */
+
+//send default song html + load song somehow
+  //load /song html, send json of notes in requested song id?
+  //clientside - use window.location.pathname?
+  //sequence of events
+  //1 - client requests new song/goes to songid page
+  //2 - client loads that page
+  //3 - loaded page has song making UI, calls LoadSong(); 
+  //3.1-LoadSong() only called when visiting URL directly, when click create song on landing page, don't need to load?
+  //3.2-Popup occurs, stops user from editing song while loading notes
+  //    --does this even matter?
+  //4 - server receives song ID, searches song database for that ID
+  //5 - server gives notes to client
+  //6 - client loads the notes onto the current timeline
+  //7 - done! (?)
 
 /*
 pool
