@@ -155,7 +155,7 @@ let noteHolder = document.getElementById("noteHolder");
 
 let saveButton = document.getElementById("saveSong");
 
-let noteMap = new Map(); //where notes are stored to be sent to the server
+let noteMap = new Map(); //where notes are stored clientside to be sent to the server
 
 function changeInstrument(instrument) {
     for (let instrument of instruments) { //for every instrument button, make all text black and background white
@@ -245,12 +245,11 @@ stopButton.addEventListener("click", async () => {
 });
 
 //server code
-
 let songID = window.location.pathname.split('/').filter(Boolean).pop();
 
+//does the loading of notes from server, and handling in case there is no correct song id
 function loadPageNotesFromServer(){
     //console.log("load: " + window.location.pathname.split('/').filter(Boolean).pop());
-    console.log("songID: " + songID);
 
     if(songID.length != 32){
         //user requested song.html directly, rather than through song/[songID]
@@ -280,10 +279,10 @@ function loadPageNotesFromServer(){
 
         fetch(url)
         .then(response => {
-            console.log("Response:", response);
+            //console.log("Response:", response);
             return response.json();
         }).then(body => {
-            console.log("Notes:", body.notes);
+            //console.log("Notes:", body.notes);
             addNotesToTransportFromJSONArray(body.notes);
         }).catch(error => {
             console.log(error);
@@ -292,12 +291,12 @@ function loadPageNotesFromServer(){
     }
 }
 
-//
+//function that does the loading of notes received from the server
+//resets to default state (Synth instrument selected) when done
 function addNotesToTransportFromJSONArray(notesArray){
     for(let i = 0; i < notesArray.length; i++){
         let loadedNote = notesArray[i];
         let loadedInstrument = getInstrumentByName(loadedNote.instrument);
-        console.log(loadedNote);
 
         if(loadedInstrument === null){
             continue;
@@ -308,11 +307,10 @@ function addNotesToTransportFromJSONArray(notesArray){
     }
 
     changeInstrument(instruments[0]);
-    console.log(noteMap);
 }
 
 function getInstrumentByName(instrumentName){
-    for (let instrument of instruments) { //for every instrument button, make all text black and background white
+    for (let instrument of instruments) {
         if(instrument.name === instrumentName){
             return instrument;
         }
@@ -321,11 +319,9 @@ function getInstrumentByName(instrumentName){
     return null;
 }
 
+//self-explanatory, sends current noteMap to server
 function sendNotesToServer(){
-    //todo: send PUT request to server, update note column for current song ID
-    //let currentNoteArray = Array.from(noteMap);
     let currentNoteArray = Array.from(noteMap.values());
-    console.log(currentNoteArray);
 
     let url = "/song/" + songID;
 
@@ -336,10 +332,10 @@ function sendNotesToServer(){
             },
             body: JSON.stringify(currentNoteArray),
         }).then(response => {
-            console.log("Response:", response);
+            //console.log("Response:", response);
             return response.json();
         }).then(body => {
-            console.log("Response body:", body);
+            //console.log("Response body:", body);
         }).catch(error => {
             console.log(error);
             return;
