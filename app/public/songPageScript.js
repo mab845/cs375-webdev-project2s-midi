@@ -206,6 +206,7 @@ function changeInstrument(instrument) {
         Tone.Transport.clear(currentNote);
         noteMap.delete(currentNote);
         noteDiv.remove();
+        sendNotesToServer();
     });
 
     //add note to track board
