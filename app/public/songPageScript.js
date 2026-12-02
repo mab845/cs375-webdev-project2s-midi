@@ -198,8 +198,9 @@ function changeInstrument(instrument) {
         noteInstrument.triggerAttackRelease(noteTone, noteTime, time);
     }, startTime);
 
-    let currentNoteData = {tone: noteTone, length: noteTime, time: startTime, instrument: currentInstrumentName};
+    let currentNoteData = {tone: noteTone, noteLength: noteTime, time: startTime, instrument: currentInstrumentName};
     noteMap.set(currentNote, currentNoteData);
+    //console.log(noteMap.get(currentNote));
 
     //remove note from track board
     noteDiv.addEventListener("click", () => {
@@ -283,7 +284,7 @@ function loadPageNotesFromServer(){
             //console.log("Response:", response);
             return response.json();
         }).then(body => {
-            //console.log("Notes:", body.notes);
+            console.log("Notes:", body.notes);
             addNotesToTransportFromJSONArray(body.notes);
         }).catch(error => {
             console.log(error);
@@ -299,12 +300,14 @@ function addNotesToTransportFromJSONArray(notesArray){
         let loadedNote = notesArray[i];
         let loadedInstrument = getInstrumentByName(loadedNote.instrument);
 
+        console.log(loadedNote);
+
         if(loadedInstrument === null){
             continue;
         }
 
         changeInstrument(loadedInstrument);
-        makeNote(loadedNote.tone, loadedNote.time, loadedNote.length, false);
+        makeNote(loadedNote.tone, loadedNote.time, loadedNote.noteLength + loadedNote.time, false);
     }
 
     changeInstrument(instruments[0]);
