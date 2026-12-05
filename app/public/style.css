@@ -177,7 +177,7 @@ body {
     font-size: 20px;
 }
 
-.popupHidden {
+.popup {
     display: none;
     position: fixed;
     inset: 0;
@@ -208,6 +208,7 @@ body {
 
 .homeContent h2, .publishContent h2 {
     margin-bottom: 12px;
+    max-height: 70vh;
 }
 
 #songTitleInput {
@@ -221,9 +222,4 @@ body {
     display: block;
     padding: 6px 0;
     border-bottom: 1px solid #ddd;
-}
-
-#publishedSongList li {
-    padding: 6px 0;
-    border-bottom: 1px solid #ddd;    /* divider line between song */
 }

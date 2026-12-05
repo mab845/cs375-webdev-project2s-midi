@@ -73,7 +73,7 @@ app.put("/song/:songid", (req, res)=>{
 
 //route to song.html from custom route
 app.get("/song/:songid", (req, res) =>{
-  return res.sendFile("song.html", {root: './public'});
+  return res.sendFile("index.html", {root: './public'});
 });
 
 //load notes for song at songid
@@ -98,40 +98,6 @@ app.get("/load/:songid", (req, res) =>{
   });
 });
 
-//get all published songs in database for popup
-app.get("/published-songs", (req, res) => {
-  pool.query(
-    `SELECT song_id, s_name FROM songs
-     WHERE p_status = 2
-     ORDER BY song_id DESC;`
-  )
-  .then((result) => {
-    return res.json({songs: result.rows});
-  })
-  .catch((error) => {
-    console.log(error);
-    return res.status(500).json({error: error});
-  });
-});
-
-//updates a song's status to published
-app.put("/song/:songid/publish", (req, res) => {
-  let songId = req.params.songid;
-  let name = req.body.name;
-
-  pool.query(
-    `UPDATE songs SET p_status = 2, s_name = $1 WHERE song_id = $2`,
-    [name, songId]
-  )
-  .then((result) => {
-    return res.json({});
-  })
-  .catch((error) => {
-    console.log(error);
-    return res.status(500).json({error: error});
-  });
-});
-
 //path for default song.html, redirect to song/[songid]?
 //users aren't supposed to take this path
 app.get("/song.html", (req, res) =>{
@@ -151,6 +117,14 @@ notes JSONB NOT NULL, - notes in song, cannot be null (but can be empty, where e
 user_id INT, - user ID number, corresponds to userID in users table (not final, might change later)
 p_status INT NOT NULL DEFAULT 0, - publish status, 0 = private (default), 1 = unlisted, 2 = public
 s_name TEXT - song name, only set when publishing a song, maybe change to varchar for character limit?
+);
+
+CREATE TABLE songs (
+song_id CHAR(32) NOT NULL,
+notes JSONB NOT NULL,
+user_id INT,
+p_status INT NOT NULL DEFAULT 0,
+s_name TEXT
 );
 
 */

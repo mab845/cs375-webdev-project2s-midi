@@ -427,7 +427,7 @@ publishSongButton.addEventListener("click", () => {
 
 //sends the title to the server and marks the song as published
 confirmPublishButton.addEventListener("click", () => {
-    let songTitle = songTitleInput.value();
+    let songTitle = songTitleInput.value.trim();
 
     if (songTitle === "") { //defaults to 'Untitled' if no name is inputted
         songTitle = "Untitled";
