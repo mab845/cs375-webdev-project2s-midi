@@ -5,7 +5,7 @@ let env = require("../env.json");
 let uuid = require("uuid");
 let app = express();
 //change this from localhost to something else later(?)
-let port = 3000;
+let port = process.env.PORT || 4000;
 let hostname = "localhost";
 
 
@@ -52,6 +52,8 @@ app.post("/song", (req, res) =>{
 app.put("/song/:songid", (req, res)=>{
   let songId = req.params.songid;
   let clientNotes = JSON.stringify(req.body);
+
+  console.log("update notes");
   
   pool.query(
     `UPDATE songs
@@ -139,7 +141,7 @@ app.get("/song.html", (req, res) =>{
   res.send();
 });
 
-app.listen(port, hostname, () => {
+app.listen(port, () => {
   console.log(`Listening at: http://${hostname}:${port}`);
 });
 
