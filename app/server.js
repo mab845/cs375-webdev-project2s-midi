@@ -98,6 +98,22 @@ app.get("/load/:songid", (req, res) =>{
   });
 });
 
+//get all published songs in database for popup
+app.get("/published-songs", (req, res) => {
+  pool.query(
+    `SELECT song_id, s_name FROM songs
+     WHERE p_status = 2
+     ORDER BY song_id DESC;`
+  )
+  .then((result) => {
+    return res.json({songs: result.rows});
+  })
+  .catch((error) => {
+    console.log(error);
+    return res.status(500).json({error: error});
+  });
+});
+
 //updates a song's status to published
 app.put("/song/:songid/publish", (req, res) => {
   let songId = req.params.songid;
