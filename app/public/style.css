@@ -176,3 +176,54 @@ body {
     cursor: pointer;
     font-size: 20px;
 }
+
+.popupHidden {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100; /* makes it appear in front of everything */
+    background:rgb(0, 0, 0, 0.5); /* gray overlay over homepage when popup appears */
+    align-items: center;
+    justify-content: center;
+}
+
+.popup.open {
+    display: flex;
+}
+
+.homeContent, .publishContent {
+    position: relative;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    width: 400px;
+    overflow-y: auto; /* scrollbar when list is longer than window */
+}
+
+#closeHomePage, #closePublish {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+}
+
+.homeContent h2, .publishContent h2 {
+    margin-bottom: 12px;
+}
+
+#songTitleInput {
+    width: 100%;
+    padding: 6px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+}
+
+#publishedSongsList a {
+    display: block;
+    padding: 6px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+#publishedSongList li {
+    padding: 6px 0;
+    border-bottom: 1px solid #ddd;    /* divider line between song */
+}
