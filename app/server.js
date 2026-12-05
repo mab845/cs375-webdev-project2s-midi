@@ -98,6 +98,24 @@ app.get("/load/:songid", (req, res) =>{
   });
 });
 
+//updates a song's status to published
+app.put("/song/:songid/publish", (req, res) => {
+  let songId = req.params.songid;
+  let name = req.body.name;
+
+  pool.query(
+    `UPDATE songs SET p_status = 2, s_name = $1 WHERE song_id = $2`,
+    [name, songId]
+  )
+  .then((result) => {
+    return res.json({});
+  })
+  .catch((error) => {
+    console.log(error);
+    return res.status(500).json({error: error});
+  });
+});
+
 //path for default song.html, redirect to song/[songid]?
 //users aren't supposed to take this path
 app.get("/song.html", (req, res) =>{
