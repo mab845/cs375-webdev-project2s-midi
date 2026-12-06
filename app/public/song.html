@@ -58,7 +58,7 @@
 
         <div class="bottomNav">
             <div class = "accountOptions">
-                <button id = "Submissions"> User Submissions </button>
+                <button id = "publishedSongs"> Published Songs </button>
             </div>
 
             <div class = "songOptions">
@@ -105,7 +105,27 @@
     </div>
 </div>
 
+<div class = "popup" id = "homePagePopup">
+    <div class = "homeContent">
+        <button id = "closeHomePage"> X </button>
+        <h2> Published Songs </h2>
+        <p id="publishedMessage"></p>
+        <div id = "publishedSongsList"></div>
+    </div>
+</div>
+
+<div class="popup" id="publishSongPage">
+    <div class="publishContent">
+        <button id="closePublish"> X </button>
+        <h2>Publish Song</h2>
+        <input type="text" id="songTitleInput" placeholder="Default: Untitled" maxlength="50">
+        <p id="publishMessage"></p>
+        <button id="confirmPublish">Publish</button>
+    </div>
+</div>
+
 <script src="/songPageScript.js" defer></script>
+<script src="/publishedSongPopups.js" defer></script>
 
 
 
