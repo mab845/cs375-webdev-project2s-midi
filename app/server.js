@@ -142,7 +142,7 @@ app.get("/song.html", (req, res) =>{
 });
 
 app.get('/', (req, res) => {
-  res.sendFile('public/index.html');
+  res.sendFile('index.html');
 });
 
 app.listen(port, () => {
