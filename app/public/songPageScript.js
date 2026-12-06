@@ -315,7 +315,7 @@ function addNotesToTransportFromJSONArray(notesArray){
         let loadedNote = notesArray[i];
         let loadedInstrument = getInstrumentByName(loadedNote.instrument);
 
-        console.log(loadedNote);
+        //console.log(loadedNote);
 
         if(loadedInstrument === null){
             continue;

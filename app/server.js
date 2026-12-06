@@ -141,6 +141,10 @@ app.get("/song.html", (req, res) =>{
   res.send();
 });
 
+app.get('/', (req, res) => {
+  res.sendFile('public/index.html');
+});
+
 app.listen(port, () => {
   console.log(`Listening at: http://${hostname}:${port}`);
 });
