@@ -78,7 +78,7 @@ app.put("/song/:songid", (req, res)=>{
 
 //route to song.html from custom route
 app.get("/song/:songid", (req, res) =>{
-  return res.sendFile("./song.html", {root: './public'});
+  return res.sendFile("song.html", {root: path.join(__dirname, 'public')});
 });
 
 //load notes for song at songid
