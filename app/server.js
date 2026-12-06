@@ -8,6 +8,8 @@ let app = express();
 let port = process.env.PORT || 4000;
 let hostname = "localhost";
 
+let path = require ("path");
+
 
 let pool = new Pool(env);
 pool.connect().then(() => {
@@ -15,7 +17,8 @@ pool.connect().then(() => {
 });
 
 app.use(express.json());
-app.use(express.static("public"));
+//app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, 'public')));
 
 //create new song in SQL table
 app.post("/song", (req, res) =>{
@@ -139,10 +142,6 @@ app.put("/song/:songid/publish", (req, res) => {
 app.get("/song.html", (req, res) =>{
   //console.log("at page");
   res.send();
-});
-
-app.get('/', (req, res) => {
-  res.sendFile('index.html');
 });
 
 app.listen(port, () => {
