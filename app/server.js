@@ -55,8 +55,6 @@ app.post("/song", (req, res) =>{
 app.put("/song/:songid", (req, res)=>{
   let songId = req.params.songid;
   let clientNotes = JSON.stringify(req.body);
-
-  console.log("update notes");
   
   pool.query(
     `UPDATE songs
