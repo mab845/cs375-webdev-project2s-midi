@@ -7,14 +7,15 @@
     <script src="https://unpkg.com/tone"></script>
 </head>
 <body>
-<h1>MIDI Sequencer</h1>
+<h1 style="text-align:center; margin-top:20px">MIDI Sequencer</h1>
 
 <!-- I'm not sure if this does anything, but I saw it in some official samples, so I'm adding it here -->
 <tone-loader></tone-loader> 
 
-<button style="font-size:36px" id="newSongButton">Create new song</button>
-
-    <button id = "publishedSongs"> Published Songs </button>
+<div class="index-container">
+    <button style="font-size:80px" id="newSongButton">Create new song</button>
+    <button style="font-size:60px" id="publishedSongs"> Published Songs </button>
+</div>
 
 <div class = "popup" id = "homePagePopup">
     <div class = "homeContent">
