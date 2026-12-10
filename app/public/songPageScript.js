@@ -254,6 +254,7 @@ for (let instrumentButton of instruments) {
 
 playButton.addEventListener("click", async () => {
     await Tone.start();
+    Tone.Transport.stop();
     Tone.Transport.start();
 });
 
@@ -280,10 +281,10 @@ function loadPageNotesFromServer(){
             },
             body: JSON.stringify({}),
         }).then(response => {
-            console.log("Response:", response);
+            //console.log("Response:", response);
             return response.json();
         }).then(body => {
-            console.log("Response body:", body);
+            //console.log("Response body:", body);
             //console.log("path: ", window.location.pathname)
             return window.location.replace(body.redirURL);
         }).catch(error => {
@@ -359,6 +360,11 @@ function sendNotesToServer(){
             console.log(error);
             return;
         });
+}
+
+//used in confirmPublishButton event listener, to get the notes in the song at the time of publishing
+function getNoteMapNotes(){
+    return Array.from(noteMap.values());
 }
 
 // //opens popups
@@ -471,6 +477,12 @@ function sendNotesToServer(){
 //         closePopup(publishSongPage);
 //     }
 // });
+
+let homePageButton = document.getElementById("backToIndex");
+
+homePageButton.addEventListener("click", () =>{
+    window.location.href = "/";
+});
 
 saveButton.addEventListener("click", sendNotesToServer)
 

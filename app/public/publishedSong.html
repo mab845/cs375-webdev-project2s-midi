@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>MIDI Sequencer</title>
+    <link rel="stylesheet" type="text/css" href="/style.css">
+    <script src="https://unpkg.com/tone"></script>
+</head>
+<body>
+<h1>MIDI Sequencer</h1>
+
+<!-- I'm not sure if this does anything, but I saw it in some official samples, so I'm adding it here -->
+<tone-loader></tone-loader> 
+
+<div class = "app-container">
+    <div class = "main-container">
+        <div class = "sequencer-board">
+            <div class= "piano-board">
+                <button id="CNote">C4</button>
+                <button id="CSNote">C#</button>
+                <button id="DNote">D</button>
+                <button id="DSNote">D#</button>
+                <button id="ENote">E</button>
+
+                <button id="FNote">F</button>
+                <button id="FSNote">F#</button>
+                <button id="GNote">G</button>
+                <button id="GSNote">G#</button>
+                <button id="ANote">A</button>
+                <button id="ASNote">A#</button>
+                <button id="BNote">B</button>
+                <button id="C5Note">C5</button>
+            </div>
+
+            <div class = "track-board" id = "trackBoard">
+                <!-- <div class = "timer" id = "timer"> </div> -->
+                <div class = "noteRow" id = "C4"></div>
+                <div class = "noteRow" id = "C#4"></div>
+                <div class = "noteRow" id = "D4"></div>
+                <div class = "noteRow" id = "D#4"></div>
+                <div class = "noteRow" id = "E4"></div>
+                <div class = "noteRow" id = "F4"></div>
+                <div class = "noteRow" id = "F#4"></div>
+                <div class = "noteRow" id = "G4"></div>
+                <div class = "noteRow" id = "G#4"></div>
+                <div class = "noteRow" id = "A4"></div>
+                <div class = "noteRow" id = "A#4"></div>
+                <div class = "noteRow" id = "B4"></div>
+                <div class = "noteRow" id = "C5"></div>
+            </div>
+        </div>
+
+        <div class="playback">
+            <button id = "playButton"> Play  </button>
+            <button id = "stopButton"> Stop  </button>
+            <button id = "loopButton"> Loop  </button>
+        </div>
+
+        <div class="bottomNav">
+            <div class = "accountOptions">
+                <button id = "publishedSongs"> Published Songs </button>
+            </div>
+
+            <div class = "songOptions">
+                <button id = "downloadSong"> Download </button>
+                <button id = "saveSong" hidden> Save </button>
+                <button id = "publishSong" hidden> Publish Song </button>
+                <button id = "backToIndex">Back to Homepage</button>
+            </div>
+        </div>
+    </div>
+
+    <div class = "sidebar-container" style="display:none">
+        <div class = "instruments">
+            <button id = "synthInstrument"> Synth </button>
+            <button id = "duoInstrument"> DuoSynth </button>
+            <button id = "fmInstrument"> FMSynth </button>
+            <button id = "metalInstrument"> MetalSynth </button>
+            <button id = "amSynth"> AMSynth </button>
+            <button id = "pluckInstrument"> PluckSynth </button>
+            <button id = "polyInstrument"> PolySynth </button>
+            <button id = "membraneInstrument"> MembraneSynth </button>
+        </div>
+
+        <div class = "properties">
+            <div class = "knobs">
+                <button id = "pitch"> Pitch </button>
+                <button id = "gain"> Gain </button>
+                </div>
+
+            <!-- https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_rangeslider -->
+            <p> Frequency </p>
+            <input type="range" min="1" max="100" value="50" id = "frequencySlider">
+            <p> Noise </p>
+            <input type="range" min="1" max="100" value="50" id = "noiseSlider">
+        </div>
+
+        <div class = "noteTime">
+            <p> Start Time: </p>
+            <input type="number" id = "noteStart">
+            <p> End Time: </p>
+            <input type="number" id = "noteEnd">
+            <p id = "invalidTimes"></p>
+            <button id="testPost">test</button>
+        </div>
+    </div>
+</div>
+
+<div class = "popup" id = "homePagePopup">
+    <div class = "homeContent">
+        <button id = "closeHomePage"> X </button>
+        <h2> Published Songs </h2>
+        <p id="publishedMessage"></p>
+        <div id = "publishedSongsList"></div>
+    </div>
+</div>
+
+<div class="popup" id="publishSongPage">
+    <div class="publishContent">
+        <button id="closePublish"> X </button>
+        <h2>Publish Song</h2>
+        <input type="text" id="songTitleInput" placeholder="Default: Untitled" maxlength="50">
+        <p id="publishMessage"></p>
+        <button id="confirmPublish">Publish</button>
+    </div>
+</div>
+
+<script src="/sharePageScript.js" defer></script>
+<script src="/publishedSongPopups.js" defer></script>
+
+
+
+
+</body>
+</html>

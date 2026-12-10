@@ -135,9 +135,8 @@ app.get("/load/:songid", (req, res) =>{
 //get all published songs in database for popup
 app.get("/published-songs", (req, res) => {
   pool.query(
-    `SELECT song_id, s_name FROM songs
-     WHERE p_status = 2
-     ORDER BY song_id DESC;`
+    `SELECT song_id, s_name, p_date FROM published_songs
+     ORDER BY p_date DESC;`
   )
   .then((result) => {
     return res.json({songs: result.rows});
@@ -149,13 +148,56 @@ app.get("/published-songs", (req, res) => {
 });
 
 //updates a song's status to published
-app.put("/song/:songid/publish", (req, res) => {
-  let songId = req.params.songid;
+app.put("/song/:songid/publish", async (req, res, next) => {
+  //let songId = req.params.songid;
+  let id;
+
+  let idExists = true;
+
+  //check if the generated ID exists in the database
+  try{
+    while(idExists){
+      //uuid can be whatever version, v7 just seems most recent
+      id = uuid.v7().toString().replaceAll("-", "");
+
+      await pool.query(
+        `SELECT * FROM published_songs 
+        WHERE song_id = $1;`,
+        [id]
+      )
+      .then((result) => {
+        //console.log("id: ", id, "\nrows: ", result.rows, " | rowCount: ", result.rowCount);
+        if(result.rowCount === 0){
+          //console.log("ID free!");
+          idExists = false;
+        }
+      })
+      .catch((error) => {
+        // something went wrong
+        console.log(error);
+        return res.status(500).json({error: error});
+      });
+
+      if(!idExists){
+        break;
+      }
+    }
+  } catch (error){
+    next(error);
+    return res.status(500).json({error: error});
+  }
+
+  let notes = JSON.stringify(req.body.notes);
   let name = req.body.name;
 
+  let time = new Date(Date.now()).toISOString().replace('T',' ').replace('Z','');
+  console.log(time);
+
   pool.query(
-    `UPDATE songs SET p_status = 2, s_name = $1 WHERE song_id = $2`,
-    [name, songId]
+    `INSERT INTO published_songs(song_id, notes, s_name, p_date) 
+    VALUES($1, $2, $3, $4)
+    RETURNING *`,
+    [id, notes, name, time]
   )
   .then((result) => {
     return res.json({});
@@ -166,11 +208,43 @@ app.put("/song/:songid/publish", (req, res) => {
   });
 });
 
+//path to view a published song
+app.get("/share/:songid", (req, res) =>{
+  return res.sendFile("publishedSong.html", {root: path.join(__dirname, 'public')});
+});
+
+//load notes of a published song
+app.get("/share/load/:songid", (req, res) =>{
+    let songId = req.params.songid;
+
+  pool.query(
+    `SELECT notes FROM published_songs
+    WHERE song_id = $1;`,
+    [songId]
+  )
+  .then((result) => {
+    // row was successfully inserted into table
+    //console.log("Successfully got result from query:\n" + result.rows);
+    let notes = result.rows[0].notes;
+    return res.json({notes: notes});
+  })
+  .catch((error) => {
+    // something went wrong when inserting the row
+    console.log(error);
+    return res.status(500).json({error: error});
+  });
+});
+
 //path for default song.html, redirect to song/[songid]?
 //users aren't supposed to take this path
 app.get("/song.html", (req, res) =>{
   //console.log("at page");
   res.send();
+});
+
+app.get("/", (req, res) =>{
+  //console.log("at page");
+  return res.sendFile("index.html", {root: path.join(__dirname, 'public')});
 });
 
 app.listen(port, () => {

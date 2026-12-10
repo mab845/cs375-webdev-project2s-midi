@@ -15,7 +15,7 @@ body {
     align-items: center;
     flex-direction: column;
     gap: 45px;
-    height: 100vh;
+    height: 80vh;
     margin: 0;
 }
 
@@ -199,6 +199,11 @@ body {
 
 .popup.open {
     display: flex;
+}
+
+.song-link-container{
+    display:flex;
+    justify-content: space-between;
 }
 
 .homeContent, .publishContent {

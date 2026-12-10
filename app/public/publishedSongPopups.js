@@ -39,10 +39,29 @@ function loadPublishedSongs() {
 
         //create link for each song
         for (let song of body.songs) {
+            let songLinkContainer = document.createElement("div");
             let songLink = document.createElement("a");
-            songLink.href = "/song/" + song.song_id;
+            let songLinkDate = document.createElement("p");
+
+            songLinkContainer.classList.add("song-link-container");
+
+            songLink.href = "/share/" + song.song_id;
             songLink.textContent = song.s_name || "Untitled";
-            publishedSongsList.append(songLink);
+
+            let songPDate = new Date(song.p_date);
+
+            //songLinkDate.textContent = song.p_date.toLocaleString;
+            let formattedDate = new Intl.DateTimeFormat("en-US", {
+                dateStyle: "medium",
+                timeStyle: "short",
+            }).format(songPDate);
+
+            songLinkDate.textContent = formattedDate;
+
+            songLinkContainer.append(songLink);
+            songLinkContainer.append(songLinkDate);
+
+            publishedSongsList.append(songLinkContainer);
         }
     })
     .catch(error => {
@@ -90,7 +109,7 @@ confirmPublishButton.addEventListener("click", () => {
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({name: songTitle}),
+        body: JSON.stringify({name: songTitle, notes: getNoteMapNotes()}),
     })
     .then(response => response.json())
     .then(body => {
