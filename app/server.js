@@ -4,7 +4,6 @@ let { Pool } = require("pg");
 let env = require("../env.json");
 let uuid = require("uuid");
 let app = express();
-//change this from localhost to something else later(?)
 let port = process.env.PORT || 4000;
 let hostname = "localhost";
 
@@ -17,25 +16,57 @@ pool.connect().then(() => {
 });
 
 app.use(express.json());
-//app.use(express.static("public"));
 app.use(express.static(path.join(__dirname, 'public')));
 
 //create new song in SQL table
-app.post("/song", (req, res) =>{
-  //uuid can be whatever version, v7 just seems most recent
-  let id = uuid.v7().toString().replaceAll("-", "");
-  let user_id = null; //add code for detecting user later
+app.post("/song", async (req, res, next) =>{
+  
+  let id;
+  //let id = uuid.v7().toString().replaceAll("-", "");
+  //let user_id = null; //add code for detecting user later
 
-  //TODO
-  //probably need some code here to find out if an ID exists already
-  //and if it does, make a new song ID until we get one that doesn't exist
-  //but that's a problem for the future when the basic saving functionality works!
+  let idExists = true;
+
+  //check if the generated ID exists in the database
+  try{
+    while(idExists){
+      //uuid can be whatever version, v7 just seems most recent
+      id = uuid.v7().toString().replaceAll("-", "");
+
+      await pool.query(
+        `SELECT * FROM songs 
+        WHERE song_id = $1;`,
+        [id]
+      )
+      .then((result) => {
+        // row was successfully inserted into table
+        //console.log("Inserted:" + result.rows);
+        //console.log("id: ", id, "\nrows: ", result.rows, " | rowCount: ", result.rowCount);
+        if(result.rowCount === 0){
+          //console.log("ID free!");
+          idExists = false;
+        }
+      })
+      .catch((error) => {
+        // something went wrong when inserting the row
+        console.log(error);
+        return res.status(500).json({error: error});
+      });
+
+      if(!idExists){
+        break;
+      }
+    }
+  } catch (error){
+    next(error);
+    return res.status(500).json({error: error});
+  }
 
   pool.query(
-    `INSERT INTO songs(song_id, notes, user_id, p_status, s_name) 
-    VALUES($1, $2, $3, $4, $5)
+    `INSERT INTO songs(song_id, notes) 
+    VALUES($1, $2)
     RETURNING *`,
-    [id, {notes: []}, user_id, 0, null],
+    [id, {notes: []}]
   )
   .then((result) => {
     // row was successfully inserted into table
