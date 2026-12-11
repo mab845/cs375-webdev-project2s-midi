@@ -24,7 +24,7 @@ instruments = [
     {name: "DuoSynth", instrumentID: "duoInstrument", color: "#FF6363"},
     {name: "FMSynth", instrumentID: "fmInstrument", color: "#FF7D40"},
     {name: "MetalSynth", instrumentID: "metalInstrument", color: "#FFE940"},
-    {name: "AMSynth", instrumentID: "amSynth", color: "#A4FF70"},
+    {name: "AMSynth", instrumentID: "amSynth", color: "#255709"},
     {name: "PluckSynth", instrumentID: "pluckInstrument", color: "#7094FF"},
     {name: "PolySynth", instrumentID: "polyInstrument", color: "#A770FF"},
     {name: "MembraneSynth", instrumentID: "membraneInstrument", color: "#FF70F1"}
@@ -38,7 +38,9 @@ let track = {};
 changeInstrument(instruments[0]);
 
 //time var
-let totalTime = 20; //seconds
+let totalTime = 10; //seconds
+
+let playingNotes = new Set();
 
 let cButton = document.getElementById("CNote");
 let cSharpButton = document.getElementById("CSNote");
@@ -206,6 +208,8 @@ function createTimeButtons() {
 
     for (let i = 0; i < totalTime; i++) {
         let button = document.createElement("button");
+        button.className = "timeButton";
+        button.textContent = i + 1;
         button.addEventListener("click", () => selectTimeButton(button, i));
         timeButtons.appendChild(button);
     }
@@ -233,6 +237,14 @@ function makeNote(noteTone, startTime, endTime, notifyServer = true){
 
     let currentNote = Tone.Transport.schedule((time) => {
         noteInstrument.triggerAttackRelease(noteTone, noteTime, time);
+
+        noteDiv.classList.add("playing");
+        playingNotes.add(noteDiv);
+
+        setTimeout(() => {
+            noteDiv.classList.remove("playing");
+            playingNotes.delete(noteDiv);
+        }, noteTime * 1000);
     }, startTime);
 
     let currentNoteData = {tone: noteTone, noteLength: noteTime, time: startTime, instrument: currentInstrumentName};
@@ -256,23 +268,17 @@ function makeNote(noteTone, startTime, endTime, notifyServer = true){
 }
 
 function keyClicked(noteTone) {
-    let noteStartTime = parseFloat(document.getElementById("noteStart").value);
-    let noteEndTime = parseFloat(document.getElementById("noteEnd").value);
-    invalidMessage = document.getElementById("invalidTimes");
-
-    if (noteStartTime >= 0 && noteEndTime > noteStartTime && noteEndTime <= totalTime) {
-        invalidMessage.textContent = "";
-        makeNote(noteTone, noteStartTime, noteEndTime);
-    } else {
-        invalidMessage.textContent = "Invalid start and end times!";
-        invalidMessage.style.color = "red";
+    for (let second of selectedSeconds) {
+        makeNote(noteTone, second, second + 1, false);
     }
+    sendNotesToServer();
 }
 
  
 for (let instrumentButton of instruments) {
     document.getElementById(instrumentButton.instrumentID).addEventListener("click", () => changeInstrument(instrumentButton));
 }
+createTimeButtons();
 
 playButton.addEventListener("click", async () => {
     await Tone.start();
@@ -282,6 +288,11 @@ playButton.addEventListener("click", async () => {
 
 stopButton.addEventListener("click", async () => {
     Tone.Transport.stop();
+    
+    for (let note of playingNotes) {
+        nore.clasList.remove("playing");
+    }
+    playingNotes.clear();
 });
 
 //server code
