@@ -1,0 +1,21 @@
+.indexButtons {
+    display: flex;
+    gap: 20px;
+}
+
+.indexButtons button {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 15px 0;
+    font-size: 36px;
+    border: none;
+    border: 1px solid black;
+    border-radius: 8px;
+    background-color: white;
+    cursor: pointer;
+}
+
+.indexButtons button:hover {
+    background-color: lightgray;
+}

@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <title>MIDI Sequencer</title>
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/indexStyle.css">
     <script src="https://unpkg.com/tone"></script>
 </head>
 <body>
@@ -13,8 +14,10 @@
 <tone-loader></tone-loader> 
 
 <div class="index-container">
-    <button style="font-size:80px" id="newSongButton">Create new song</button>
-    <button style="font-size:60px" id="publishedSongs">View Published Songs </button>
+    <div class ="indexButtons">
+        <button style="font-size:80px" id="newSongButton">Create New Song</button>
+        <button style="font-size:80px" id="publishedSongs">View Published Songs </button>
+    </div>
 </div>
 
 <div class = "popup" id = "homePagePopup">

@@ -7,6 +7,54 @@ body {
     background-color: white;
     color: black;
     padding: 10px;
+    /* https://www.youtube.com/watch?v=5KFd9OzmX78 */
+    background-image: radial-gradient(
+        rgb(92, 23, 181),
+        rgb(58, 0, 128),
+        rgb(62, 21, 129),
+        rgb(40, 26, 67),
+        rgb(41, 24, 141),
+        rgb(40, 40, 40),
+        rgb(32, 9, 74)
+    );
+    min-height: 100vh;
+    background-size: 500% 500%;
+    animation: move 10s alternate infinite;
+}
+
+@keyframes move {
+    from {
+        background-position: 0%
+    }
+    to {
+        background-position: 100% 100%
+    }
+}
+
+/* https://www.youtube.com/watch?v=-EC9G9VKqjo */
+.notes span {
+    position: fixed; bottom: -50px; z-index: -1;
+    color: white; font-size: 50px; pointer-events: none;
+    animation: rise 3s linear infinite;
+}
+.notes span:nth-child(1) { left: 10%; }
+.notes span:nth-child(2) { left: 30%; animation-delay: 1s; }
+.notes span:nth-child(3) { left: 50%; animation-delay: 3s; }
+.notes span:nth-child(4) { left: 70%; animation-delay: 4s; }
+.notes span:nth-child(5) { left: 90%; animation-delay: 7s; }
+.notes span:nth-child(6) { left: 10%; }
+.notes span:nth-child(7) { left: 30%; animation-delay: 7s; }
+.notes span:nth-child(8) { left: 50%; animation-delay: 2s; }
+.notes span:nth-child(9) { left: 70%; animation-delay: 5s; }
+.notes span:nth-child(10) { left: 90%; animation-delay: 3s; }
+.notes span:nth-child(11) { left: 10%; }
+.notes span:nth-child(12) { left: 30%; animation-delay: 3s; }
+.notes span:nth-child(13) { left: 50%; animation-delay: 1s; }
+.notes span:nth-child(14) { left: 70%; animation-delay: 6s; }
+.notes span:nth-child(15) { left: 90%; animation-delay: 4s; }
+
+@keyframes rise {
+    to { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
 }
 
 .indexContainer{
@@ -97,10 +145,15 @@ body {
     border-radius: 0 0 5px 5px;
     margin-top: -15px;
     padding: 10px;
+    background-color: white;
 }
 
 .playback button {
     font-size: 24px;
+    border: 1px solid black;
+    border-radius: 5px;
+    background-color: white;
+    cursor: pointer;
 }
 
 .playback button:hover {
@@ -116,18 +169,6 @@ body {
     border-radius: 5px;
     border: 1px solid black;
     justify-content: space-between;
-}
-
-.accountOptions {
-    gap: 50px;
-    display: flex;
-    justify-content: center;
-    width: 100%;
-}
-
-.accountOptions button {
-    flex: 1;
-    padding: 5px;
 }
 
 .songOptions {
@@ -150,6 +191,10 @@ body {
   border-radius: 3px;
   cursor: pointer;
   font-size: 20px;
+}
+
+.songOptions button:hover {
+    background-color: gray;
 }
 
 /* wrapper for instruments & properties */
