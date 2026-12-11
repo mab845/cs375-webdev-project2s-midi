@@ -38,7 +38,7 @@ let track = {};
 changeInstrument(instruments[0]);
 
 //time var
-let totalTime = 20; //seconds
+let totalTime = 10; //seconds
 
 let cButton = document.getElementById("CNote");
 let cSharpButton = document.getElementById("CSNote");
@@ -345,6 +345,29 @@ let homePageButton = document.getElementById("backToIndex");
 
 homePageButton.addEventListener("click", () =>{
     window.location.href = "/";
+});
+
+let createSongFromCurrentButton = document.getElementById("createNewSongFromNotes");
+
+createSongFromCurrentButton.addEventListener("click", () =>{
+    let url = "/song?songid=" + songID;
+
+    fetch(url, {
+        method: "POST",
+        headers: {
+        "Content-Type": "application/json"
+        },
+        body: JSON.stringify({test: "test"}),
+    }).then(response => {
+        //console.log("Response:", response);
+        return response.json();
+    }).then(body => {
+        //console.log("Response body:", body);
+        //console.log("path: ", window.location.pathname)
+        window.location.href = body.redirURL;
+    }).catch(error => {
+        console.log(error);
+    });
 });
 
 window.onload = loadPageNotesFromServer();

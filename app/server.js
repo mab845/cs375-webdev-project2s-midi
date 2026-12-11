@@ -20,7 +20,6 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 //create new song in SQL table
 app.post("/song", async (req, res, next) =>{
-  
   let id;
   //let id = uuid.v7().toString().replaceAll("-", "");
   //let user_id = null; //add code for detecting user later
@@ -62,11 +61,34 @@ app.post("/song", async (req, res, next) =>{
     return res.status(500).json({error: error});
   }
 
+  let newSongNotes = JSON.stringify({});
+
+  if(req.query.songid !== undefined && req.query.songid !== null){
+    let sourceSongID = req.query.songid;
+
+    console.log(sourceSongID);
+
+    await pool.query(
+        `SELECT notes FROM published_songs
+        WHERE song_id = $1;`,
+        [sourceSongID]
+      )
+      .then((result) => {
+        console.log(result.rows[0].notes);
+        newSongNotes = JSON.stringify(result.rows[0].notes)
+      })
+      .catch((error) => {
+        // something went wrong when inserting the row
+        console.log(error);
+        return res.status(500).json({error: error});
+      });
+  }
+
   pool.query(
     `INSERT INTO songs(song_id, notes) 
     VALUES($1, $2)
     RETURNING *`,
-    [id, {notes: []}]
+    [id, newSongNotes]
   )
   .then((result) => {
     // row was successfully inserted into table

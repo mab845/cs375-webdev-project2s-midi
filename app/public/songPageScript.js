@@ -294,7 +294,7 @@ stopButton.addEventListener("click", async () => {
     Tone.Transport.stop();
     
     for (let note of playingNotes) {
-        nore.clasList.remove("playing");
+        note.clasList.remove("playing");
     }
     playingNotes.clear();
 });

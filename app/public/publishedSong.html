@@ -7,15 +7,19 @@
     <script src="https://unpkg.com/tone"></script>
 </head>
 <body>
-<h1>MIDI Sequencer</h1>
+<h1 style="color: lightgray">MIDI Sequencer</h1>
 
 <!-- I'm not sure if this does anything, but I saw it in some official samples, so I'm adding it here -->
 <tone-loader></tone-loader> 
 
-<div class = "app-container">
-    <div class = "main-container">
-        <div class = "sequencer-board">
-            <div class= "piano-board">
+<div class = "appContainer">
+    <div class = "mainContainer">
+        <div class = "timeBar">
+            <div class = "timeRow"></div>
+            <div class = "timeButtons" id = "timeButtons"></div>
+        </div>
+        <div class = "sequencerBoard">
+            <div class= "pianoBoard">
                 <button id="CNote">C4</button>
                 <button id="CSNote">C#</button>
                 <button id="DNote">D</button>
@@ -32,7 +36,7 @@
                 <button id="C5Note">C5</button>
             </div>
 
-            <div class = "track-board" id = "trackBoard">
+            <div class = "trackBoard" id = "trackBoard">
                 <!-- <div class = "timer" id = "timer"> </div> -->
                 <div class = "noteRow" id = "C4"></div>
                 <div class = "noteRow" id = "C#4"></div>
@@ -55,23 +59,10 @@
             <button id = "stopButton"> Stop  </button>
             <button id = "loopButton"> Loop  </button>
         </div>
-
-        <div class="bottomNav">
-            <div class = "accountOptions">
-                <button id = "publishedSongs"> Published Songs </button>
-            </div>
-
-            <div class = "songOptions">
-                <button id = "downloadSong"> Download </button>
-                <button id = "saveSong" hidden> Save </button>
-                <button id = "publishSong" hidden> Publish Song </button>
-                <button id = "backToIndex">Back to Homepage</button>
-            </div>
-        </div>
     </div>
 
-    <div class = "sidebar-container" style="display:none">
-        <div class = "instruments">
+    <div class = "sidebarContainer">
+        <div class = "instruments" style="display:none">
             <button id = "synthInstrument"> Synth </button>
             <button id = "duoInstrument"> DuoSynth </button>
             <button id = "fmInstrument"> FMSynth </button>
@@ -82,27 +73,12 @@
             <button id = "membraneInstrument"> MembraneSynth </button>
         </div>
 
-        <div class = "properties">
-            <div class = "knobs">
-                <button id = "pitch"> Pitch </button>
-                <button id = "gain"> Gain </button>
-                </div>
-
-            <!-- https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_rangeslider -->
-            <p> Frequency </p>
-            <input type="range" min="1" max="100" value="50" id = "frequencySlider">
-            <p> Noise </p>
-            <input type="range" min="1" max="100" value="50" id = "noiseSlider">
-        </div>
-
-        <div class = "noteTime">
-            <p> Start Time: </p>
-            <input type="number" id = "noteStart">
-            <p> End Time: </p>
-            <input type="number" id = "noteEnd">
-            <p id = "invalidTimes"></p>
-            <button id="testPost">test</button>
-        </div>
+        <div class = "songOptions">
+                <button id = "createNewSongFromNotes">Create New Song from Current</button>
+                <button id = "saveSong" hidden> Save </button>
+                <button id = "publishSong" hidden> Publish Song </button>
+                <button id = "backToIndex">Back to Homepage</button>
+            </div>
     </div>
 </div>
 

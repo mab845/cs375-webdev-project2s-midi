@@ -90,6 +90,7 @@ homePagePopup.addEventListener("click", (clickEvent) => {
 
 //opens the publish popup
 publishSongButton.addEventListener("click", () => {
+    console.log("clik");
     songTitleInput.value = "";
     publishMessage.textContent = "";
     openPopup(publishSongPage);
