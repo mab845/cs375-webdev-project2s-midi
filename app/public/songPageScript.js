@@ -155,6 +155,8 @@ let noteHolder = document.getElementById("noteHolder");
 
 let saveButton = document.getElementById("saveSong");
 
+let selectedSeconds = new Set();
+
 let noteMap = new Map(); //where notes are stored clientside to be sent to the server
 
 // //variables for published songs
@@ -195,11 +197,31 @@ function changeInstrument(instrument) {
             } else {
                 track[currentInstrumentName] = new Tone.PolySynth(Tone[currentInstrumentName]).toDestination();
             }
-        }
-        currentInstrument = track[currentInstrumentName];
     }
+    currentInstrument = track[currentInstrumentName];
+}
 
- function makeNote(noteTone, startTime, endTime, notifyServer = true){
+function createTimeButtons() {
+    let timeButtons = document.getElementById("timeButtons");
+
+    for (let i = 0; i < totalTime; i++) {
+        let button = document.createElement("button");
+        button.addEventListener("click", () => selectTimeButton(button, i));
+        timeButtons.appendChild(button);
+    }
+}
+
+function selectTimeButton(button, second) {
+    button.classList.toggle("active");
+
+    if (button.classList.contains("active")) {
+        selectedSeconds.add(second);
+    } else {
+        selectedSeconds.delete(second);
+    }
+}
+
+function makeNote(noteTone, startTime, endTime, notifyServer = true){
     let noteTime = endTime - startTime;
     let noteDiv = document.createElement("div");
     noteDiv.className = "note";
@@ -231,9 +253,9 @@ function changeInstrument(instrument) {
     if(notifyServer){
         sendNotesToServer();
     }
- }
+}
 
- function keyClicked(noteTone) {
+function keyClicked(noteTone) {
     let noteStartTime = parseFloat(document.getElementById("noteStart").value);
     let noteEndTime = parseFloat(document.getElementById("noteEnd").value);
     invalidMessage = document.getElementById("invalidTimes");
@@ -245,7 +267,7 @@ function changeInstrument(instrument) {
         invalidMessage.textContent = "Invalid start and end times!";
         invalidMessage.style.color = "red";
     }
- }
+}
 
  
 for (let instrumentButton of instruments) {
@@ -291,8 +313,7 @@ function loadPageNotesFromServer(){
             console.log(error);
             return;
         });
-    }
-    else{
+    } else {
         let url = "/load/" + songID;
 
         fetch(url)

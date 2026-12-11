@@ -9,7 +9,7 @@ body {
     padding: 10px;
 }
 
-.index-container{
+.indexContainer{
     display: flex;
     justify-content: center;
     align-items: center;
@@ -20,14 +20,14 @@ body {
 }
 
 /* wrapper container, encompasses entire website */
-.app-container {
+.appContainer {
     display: flex;
     gap: 20px;
     min-height: 100vh;
 }
 
 /* wrapper for piano, playback, and bottom Navigation */
-.main-container {
+.mainContainer {
     display: flex;
     flex: 5;
     gap: 15px;
@@ -35,14 +35,14 @@ body {
 }
 
 /* wrapper to hold the piano keys and the track grid in the same div */
-.sequencer-board {
+.sequencerBoard {
   display: flex;
   height: 500px;
   background-color: #4845cf;
   border-radius: 6px;
 }
 
-.piano-board {
+.pianoBoard {
   display: flex;
   flex-direction: column;
   width: 90px; /* value to make piano bigger or smaller */
@@ -50,7 +50,7 @@ body {
 }
 
 /* Base style for all piano keys */
-.piano-board button {
+.pianoBoard button {
   flex: 1;
   border: 1px solid #ccc;
   cursor: pointer;
@@ -60,12 +60,12 @@ body {
 
 /* https://www.w3schools.com/css/css_attribute_selectors.asp */
 /* makes piano buttons with "sharp" notes black */
-.piano-board button[id*="SNote"] {
+.pianoBoard button[id*="SNote"] {
     background-color: black;
     color: white;
 }
 
-.track-board {
+.trackBoard {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -138,7 +138,7 @@ body {
 }
 
 /* wrapper for instruments & properties */
-.sidebar-container {
+.sidebarContainer {
     display: flex;
     flex: 1;
     gap: 15px;
@@ -238,4 +238,33 @@ body {
     display: block;
     padding: 6px 0;
     border-bottom: 1px solid #ddd;
+}
+
+
+.timeBar {
+    display: flex;
+}
+
+.timeRow {
+    width: 90px;
+    flex-shrink: 0;
+}
+
+.timeButtons {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+}
+
+.timeButtons button {
+    padding: 6px 0;
+    border: 1px solid black;
+    background-color: white;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.timeButtons button.active {
+    background-color: #4845cf;
+    color: white;
 }

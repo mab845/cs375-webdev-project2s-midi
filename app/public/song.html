@@ -12,10 +12,14 @@
 <!-- I'm not sure if this does anything, but I saw it in some official samples, so I'm adding it here -->
 <tone-loader></tone-loader> 
 
-<div class = "app-container">
-    <div class = "main-container">
-        <div class = "sequencer-board">
-            <div class= "piano-board">
+<div class = "appContainer">
+    <div class = "mainContainer">
+        <div class = "timeBar">
+            <div class = "timeRow"></div>
+            <div class = "timeButtons" id = "timeButtons"></div>
+        </div>
+        <div class = "sequencerBoard">
+            <div class= "pianoBoard">
                 <button id="CNote">C4</button>
                 <button id="CSNote">C#</button>
                 <button id="DNote">D</button>
@@ -70,7 +74,7 @@
         </div>
     </div>
 
-    <div class = "sidebar-container">
+    <div class = "sidebarContainer">
         <div class = "instruments">
             <button id = "synthInstrument"> Synth </button>
             <button id = "duoInstrument"> DuoSynth </button>
@@ -93,15 +97,6 @@
             <input type="range" min="1" max="100" value="50" id = "frequencySlider">
             <p> Noise </p>
             <input type="range" min="1" max="100" value="50" id = "noiseSlider">
-        </div>
-
-        <div class = "noteTime">
-            <p> Start Time: </p>
-            <input type="number" id = "noteStart">
-            <p> End Time: </p>
-            <input type="number" id = "noteEnd">
-            <p id = "invalidTimes"></p>
-            <button id="testPost">test</button>
         </div>
     </div>
 </div>
