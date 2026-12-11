@@ -152,6 +152,7 @@ let noteTimeInput = document.getElementById("noteTime");
 
 let playButton = document.getElementById("playButton");
 let stopButton = document.getElementById("stopButton");
+let loopButton = document.getElementById("loopButton");
 
 let noteHolder = document.getElementById("noteHolder");
 
@@ -216,12 +217,14 @@ function createTimeButtons() {
 }
 
 function selectTimeButton(button, second) {
-    button.classList.toggle("active");
-
-    if (button.classList.contains("active")) {
-        selectedSeconds.add(second);
-    } else {
+    if (button.classList.has(second)) {
         selectedSeconds.delete(second);
+        button.style.backgroundCOlor = "white";
+        button.style.color = "black";
+    } else {
+        selectedSeconds.add(second);
+        button.style.backgroundColor = "#7472fa";
+        button.style.color = "white";
     }
 }
 
@@ -294,6 +297,19 @@ stopButton.addEventListener("click", async () => {
     }
     playingNotes.clear();
 });
+
+loopButton.addEventListener("click", () => {
+    looping = !looping;
+    Tone.Transport.loop = looping;
+    Tone.Transport.loopStart = 0;
+    Tone.Transport.loopEnd = totalTime;
+
+    if (looping) {
+        loopButton.style.backgroundColor = "#9e9e9e";
+    } else {
+        loopButton.style.backgroundColor = "white";
+    }
+})
 
 //server code
 let songID = window.location.pathname.split('/').filter(Boolean).pop();
