@@ -224,7 +224,7 @@ function selectTimeButton(button, second) {
         button.style.color = "black";
     } else {
         selectedSeconds.add(second);
-        button.style.backgroundColor = "#190842";
+        button.style.backgroundColor = "#7e6ca7";
         button.style.color = "white";
     }
 }
