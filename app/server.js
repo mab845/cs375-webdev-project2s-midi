@@ -21,8 +21,6 @@ app.use(express.static(path.join(__dirname, 'public')));
 //create new song in SQL table
 app.post("/song", async (req, res, next) =>{
   let id;
-  //let id = uuid.v7().toString().replaceAll("-", "");
-  //let user_id = null; //add code for detecting user later
 
   let idExists = true;
 
@@ -38,16 +36,11 @@ app.post("/song", async (req, res, next) =>{
         [id]
       )
       .then((result) => {
-        // row was successfully inserted into table
-        //console.log("Inserted:" + result.rows);
-        //console.log("id: ", id, "\nrows: ", result.rows, " | rowCount: ", result.rowCount);
         if(result.rowCount === 0){
-          //console.log("ID free!");
           idExists = false;
         }
       })
       .catch((error) => {
-        // something went wrong when inserting the row
         console.log(error);
         return res.status(500).json({error: error});
       });
@@ -66,19 +59,15 @@ app.post("/song", async (req, res, next) =>{
   if(req.query.songid !== undefined && req.query.songid !== null){
     let sourceSongID = req.query.songid;
 
-    console.log(sourceSongID);
-
     await pool.query(
         `SELECT notes FROM published_songs
         WHERE song_id = $1;`,
         [sourceSongID]
       )
       .then((result) => {
-        console.log(result.rows[0].notes);
         newSongNotes = JSON.stringify(result.rows[0].notes)
       })
       .catch((error) => {
-        // something went wrong when inserting the row
         console.log(error);
         return res.status(500).json({error: error});
       });
@@ -100,8 +89,6 @@ app.post("/song", async (req, res, next) =>{
     console.log(error);
     return res.status(500).json({error: error});
   });
-
-  //return res.redirect("/song/" + id);
 });
 
 //update notes for songid entry in DB
@@ -116,12 +103,9 @@ app.put("/song/:songid", (req, res)=>{
     [clientNotes, songId]
   )
   .then((result) => {
-    // row was successfully inserted into table
-    //console.log("Successfully got result from query:\n" + result.rows);
     return res.json({});
   })
   .catch((error) => {
-    // something went wrong when inserting the row
     console.log(error);
     return res.status(500).json({error: error});
   });
@@ -142,13 +126,10 @@ app.get("/load/:songid", (req, res) =>{
     [songId]
   )
   .then((result) => {
-    // row was successfully inserted into table
-    //console.log("Successfully got result from query:\n" + result.rows);
     let notes = result.rows[0].notes;
     return res.json({notes: notes});
   })
   .catch((error) => {
-    // something went wrong when inserting the row
     console.log(error);
     return res.status(500).json({error: error});
   });
@@ -171,7 +152,6 @@ app.get("/published-songs", (req, res) => {
 
 //updates a song's status to published
 app.put("/song/:songid/publish", async (req, res, next) => {
-  //let songId = req.params.songid;
   let id;
 
   let idExists = true;
@@ -188,9 +168,7 @@ app.put("/song/:songid/publish", async (req, res, next) => {
         [id]
       )
       .then((result) => {
-        //console.log("id: ", id, "\nrows: ", result.rows, " | rowCount: ", result.rowCount);
         if(result.rowCount === 0){
-          //console.log("ID free!");
           idExists = false;
         }
       })
@@ -213,7 +191,6 @@ app.put("/song/:songid/publish", async (req, res, next) => {
   let name = req.body.name;
 
   let time = new Date(Date.now()).toISOString().replace('T',' ').replace('Z','');
-  console.log(time);
 
   pool.query(
     `INSERT INTO published_songs(song_id, notes, s_name, p_date) 
@@ -245,13 +222,10 @@ app.get("/share/load/:songid", (req, res) =>{
     [songId]
   )
   .then((result) => {
-    // row was successfully inserted into table
-    //console.log("Successfully got result from query:\n" + result.rows);
     let notes = result.rows[0].notes;
     return res.json({notes: notes});
   })
   .catch((error) => {
-    // something went wrong when inserting the row
     console.log(error);
     return res.status(500).json({error: error});
   });
@@ -260,12 +234,10 @@ app.get("/share/load/:songid", (req, res) =>{
 //path for default song.html, redirect to song/[songid]?
 //users aren't supposed to take this path
 app.get("/song.html", (req, res) =>{
-  //console.log("at page");
   res.send();
 });
 
 app.get("/", (req, res) =>{
-  //console.log("at page");
   return res.sendFile("index.html", {root: path.join(__dirname, 'public')});
 });
 
@@ -273,22 +245,18 @@ app.listen(port, () => {
   console.log(`Listening at: http://${hostname}:${port}`);
 });
 
-/* SONGS TABLE ARCHITECTURE
-
-CREATE TABLE songs (
-song_id CHAR(32) NOT NULL, - generated UUID, cannot be null
-notes JSONB NOT NULL, - notes in song, cannot be null (but can be empty, where empty = {notes: []})
-user_id INT, - user ID number, corresponds to userID in users table (not final, might change later)
-p_status INT NOT NULL DEFAULT 0, - publish status, 0 = private (default), 1 = unlisted, 2 = public
-s_name TEXT - song name, only set when publishing a song, maybe change to varchar for character limit?
-);
+/* SONG TABLES ARCHITECTURE
 
 CREATE TABLE songs (
 song_id CHAR(32) NOT NULL,
 notes JSONB NOT NULL,
-user_id INT,
-p_status INT NOT NULL DEFAULT 0,
-s_name TEXT
+);
+
+CREATE TABLE published_songs (
+song_id CHAR(32) NOT NULL,
+notes JSONB NOT NULL,
+s_name TEXT,
+p_date TIMESTAMP NOT NULL
 );
 
 */
@@ -305,38 +273,14 @@ CREATE TABLE users (
 );
 */
 
-//send default song html + load song somehow
-  //load /song html, send json of notes in requested song id?
-  //clientside - use window.location.pathname?
-  //sequence of events
-  //1 - client requests new song/goes to songid page
-  //2 - client loads that page
-  //3 - loaded page has song making UI, calls LoadSong(); 
-  //3.1-LoadSong() only called when visiting URL directly, when click create song on landing page, don't need to load?
-  //3.2-Popup occurs, stops user from editing song while loading notes
-  //    --does this even matter?
-  //4 - server receives song ID, searches song database for that ID
-  //5 - server gives notes to client
-  //6 - client loads the notes onto the current timeline
-  //7 - done! (?)
+/* OLD SONG TABLE ARCHITECTURE
 
-/*
-pool
-  .query(
-    `INSERT INTO songs(song_id, notes, user_id, p_status, s_name) 
-    VALUES($1, $2, $3, $4, $5)
-    RETURNING *`,
-    [songID, notes, userID, 0, null],
-  )
-  .then((result) => {
-    // row was successfully inserted into table
-    console.log("Inserted:\n" + result.rows);
-    res.json({});
-  })
-  .catch((error) => {
-    // something went wrong when inserting the row
-    console.log(error);
-    res.status = 500;
-    res.json({});
-  });
+CREATE TABLE songs (
+song_id CHAR(32) NOT NULL, - generated UUID, cannot be null
+notes JSONB NOT NULL, - notes in song, cannot be null (but can be empty, where empty = {notes: []})
+user_id INT, - user ID number, corresponds to userID in users table (not final, might change later)
+p_status INT NOT NULL DEFAULT 0, - publish status, 0 = private (default), 1 = unlisted, 2 = public
+s_name TEXT - song name, only set when publishing a song, maybe change to varchar for character limit?
+);
+
 */

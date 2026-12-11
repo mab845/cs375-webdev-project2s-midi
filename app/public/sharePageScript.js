@@ -1,24 +1,3 @@
-//https://tonejs.github.io/
-//https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API
-
-/* Useful Tone.js references
-https://tonejs.github.io/docs/14.7.30/Timeline
-
-https://medium.com/@ericroth/an-introduction-to-tone-js-f895e6ebd08
-https://medium.com/@davidjdownie/an-overview-of-tone-js-framework-48802f5dddd4
-https://medium.com/@lukepura/basics-of-making-music-with-tone-js-5b294a92b240
-
-https://github.com/Tonejs/Tone.js/wiki/Events/ca626aa7f0b9ab82ae76a6e492696af4b90eb5b1
-https://tonejs.github.io/
-https://github.com/Tonejs/Tone.js/wiki/Performance
-https://tonejs.github.io/docs/r11/Timeline
-https://www.youtube.com/watch?v=ZLCbw-tilbQ
-*/
-
-//temp piano code
-//probably remove/replace next week
-//e.g. if seek timeline implemented, get current seek time and note pressed and make note there?
-
 instruments = [
     {name: "Synth", instrumentID: "synthInstrument", color: "#858585"},
     {name: "DuoSynth", instrumentID: "duoInstrument", color: "#FF6363"},
@@ -55,11 +34,6 @@ let aSharpButton = document.getElementById("ASNote");
 let bButton = document.getElementById("BNote");
 
 let c5Button = document.getElementById("C5Note");
-
-//await Tone.start(); //add this to a play button before visitors can start making songs on the site
-//otherwise you get really annoying console messages
-//and potentially other bad stuff
-//jut add that code block in the actual website and we should be good
 
 cButton.addEventListener("click", () =>{
     Tone.start();
@@ -155,22 +129,7 @@ let noteHolder = document.getElementById("noteHolder");
 
 let saveButton = document.getElementById("saveSong");
 
-let noteMap = new Map(); //where notes are stored clientside to be sent to the server
-
-// //variables for published songs
-// let publishedSongsButton = document.getElementById("publishedSongs");
-// let homePagePopup = document.getElementById("homePagePopup");
-// let publishedSongsList = document.getElementById("publishedSongsList");
-// let publishedMessage = document.getElementById("publishedMessage");
-// let closeHomePageButton = document.getElementById("closeHomePage");
-
-// //variables for publishing a song
-// let publishSongButton = document.getElementById("publishSong");
-// let publishSongPage = document.getElementById("publishSongPage");
-// let closePublishButton = document.getElementById("closePublish");
-// let songTitleInput = document.getElementById("songTitleInput");
-// let publishMessage = document.getElementById("publishMessage");
-// let confirmPublishButton = document.getElementById("confirmPublish");
+let noteMap = new Map();
 
 function changeInstrument(instrument) {
     for (let instrument of instruments) { //for every instrument button, make all text black and background white
@@ -215,7 +174,6 @@ function changeInstrument(instrument) {
 
     let currentNoteData = {tone: noteTone, noteLength: noteTime, time: startTime, instrument: currentInstrumentName};
     noteMap.set(currentNote, currentNoteData);
-    //console.log(noteMap.get(currentNote));
 
     //add note to track board
     document.getElementById(noteTone).append(noteDiv);
@@ -259,7 +217,6 @@ let songID = window.location.pathname.split('/').filter(Boolean).pop();
 
 //does the loading of notes from server, and handling in case there is no correct song id
 function loadPageNotesFromServer(){
-    //console.log("load: " + window.location.pathname.split('/').filter(Boolean).pop());
 
     if(songID.length != 32){
         //user requested song.html directly, rather than through song/[songID]
@@ -273,11 +230,8 @@ function loadPageNotesFromServer(){
             },
             body: JSON.stringify({}),
         }).then(response => {
-            //console.log("Response:", response);
             return response.json();
         }).then(body => {
-            //console.log("Response body:", body);
-            //console.log("path: ", window.location.pathname)
             return window.location.replace(body.redirURL);
         }).catch(error => {
             console.log(error);
@@ -289,10 +243,8 @@ function loadPageNotesFromServer(){
 
         fetch(url)
         .then(response => {
-            //console.log("Response:", response);
             return response.json();
         }).then(body => {
-            //console.log("Notes:", body.notes);
             addNotesToTransportFromJSONArray(body.notes);
         }).catch(error => {
             console.log(error);
@@ -307,8 +259,6 @@ function addNotesToTransportFromJSONArray(notesArray){
     for(let i = 0; i < notesArray.length; i++){
         let loadedNote = notesArray[i];
         let loadedInstrument = getInstrumentByName(loadedNote.instrument);
-
-        //console.log(loadedNote);
 
         if(loadedInstrument === null){
             continue;
@@ -359,11 +309,8 @@ createSongFromCurrentButton.addEventListener("click", () =>{
         },
         body: JSON.stringify({test: "test"}),
     }).then(response => {
-        //console.log("Response:", response);
         return response.json();
     }).then(body => {
-        //console.log("Response body:", body);
-        //console.log("path: ", window.location.pathname)
         window.location.href = body.redirURL;
     }).catch(error => {
         console.log(error);
